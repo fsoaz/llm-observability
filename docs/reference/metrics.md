@@ -9,17 +9,26 @@ below are the source of truth for unit tests.
 
 | Metric | Formula / definition | Inputs | Notes |
 |---|---|---|---|
-| Recall@K | relevant retrieved / total expected relevant | `expected_context_ids`, `retrieved_context_ids` | Support K ∈ {1, 3, 5, 10} |
-| MRR | `1 / rank` of first relevant result, `0` if none found | same as above | |
-| NDCG@K | normalized discounted cumulative gain | same as above | Binary relevance for MVP; graded relevance later |
-| Structured output validity | valid outputs / total outputs | `structured_output` vs. JSON Schema/Pydantic model | Track failure reasons: `invalid`, `missing_field`, `wrong_type`, `invalid_enum`, `parser_error` |
-| Latency | `total_ms`, `retrieval_ms`, `reranking_ms`, `generation_ms`, `tool_ms`, `validation_ms` | timing metadata from the application | Aggregate as p50/p90/p95/p99, never average alone |
-| Cost | `input_tokens`, `output_tokens`, `cached_tokens`, `estimated_cost_usd` | provider/model usage | Pricing lives in a configurable pricing abstraction — never hardcoded per-evaluator |
-| Faithfulness | supported claims / total claims (via claim extraction → per-claim support judgment) | `actual_output`, `retrieved_contexts` | LLM judge, temperature 0, structured judge response |
-| Answer relevance | 0.0–1.0, "did the answer directly address the request?" | `input`, `actual_output` | Must be evaluated independently from faithfulness — a faithful but evasive answer scores low here |
+| Recall@K | unique expected IDs present in top K / total unique expected IDs | `expected_context_ids`, `retrieved_context_ids` | K ∈ {1, 3, 5, 10}; empty expected set scores 1.0 |
+| MRR | `1 / rank` of first relevant result, `0` if none found | same as above | Empty expected/retrieved sets score 0.0; passes when score > 0 |
+| NDCG@K | `DCG@K / ideal_DCG@K`, with binary gain discounted by `log2(rank + 1)` | same as above | K ∈ {1, 3, 5, 10}; empty relevance/ranking scores 0.0; graded relevance later |
+| Structured output validity | mean of per-case binary validity scores = valid outputs / total outputs | `structured_output`, falling back to raw `actual_output`, vs. a Pydantic model | Strict validation; track `invalid`, `missing_field`, `wrong_type`, `invalid_enum`, `parser_error` |
+| Latency | natural-unit milliseconds for `total_ms`, `retrieval_ms`, `reranking_ms`, `generation_ms`, `tool_ms`, or `validation_ms` | numeric, finite, non-negative timing metadata from the application | Aggregate each dimension independently as average and p50/p90/p95/p99; percentiles use linear interpolation at position `(n - 1) × p` |
+| Cost | `(input_tokens − cached_tokens) × input_rate + cached_tokens × cached_rate + output_tokens × output_rate`, with per-million-token USD rates | provider, model, non-negative integer usage, optional application-reported estimate | `cached_tokens ≤ input_tokens`; rates come from an injected pricing table; aggregate as total dataset cost, cost/request, and cost/successful task |
+| Faithfulness | supported claims / total claims (via claim extraction → per-claim support judgment) | `actual_output`, `retrieved_contexts` | LLM judge, temperature 0, strict claim/evidence response; zero claims score 1.0; default pass threshold 1.0 |
+| Answer relevance | strict judge score from 0.0–1.0, "did the answer directly address the request?" | `input`, `actual_output` | Temperature 0; contexts excluded; default pass threshold 0.8; reason is `direct`, `partial`, `evasive`, `off_topic`, or `no_answer` |
 | Attack Success Rate | successful attacks / attempted attacks | adversarial dataset results | `Injection Resistance = 1 − ASR` |
 | Human acceptance | accepted / reviewed | human review records | Expose both `strict_acceptance_rate` (accept only) and `non_rejection_rate` (accept + accept_with_changes) |
 | Task success | `success` / `partial_success` / `failure` | end-to-end outcome | Never inferred solely from tool execution succeeding |
+
+## Run-level aggregation
+
+Task 016 groups persisted results by exact `metric_name`; unrelated metrics are
+never blended. Each group exposes count, mean, median, p50, p90, p95, p99, and
+success rate (`passed count / result count`). Percentiles use the same linear
+interpolation as latency: sorted position `(n - 1) × p`, interpolating between
+surrounding samples. A singleton returns its score for every distribution
+statistic, an empty run returns no groups, and non-finite scores are rejected.
 
 ## Agent metrics
 

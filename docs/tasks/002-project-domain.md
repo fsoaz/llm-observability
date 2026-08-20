@@ -2,7 +2,7 @@
 
 > **Audience:** Implementers and AI agents only.
 
-Status: not started
+Status: done
 Depends on: Task 001
 
 ## Goal

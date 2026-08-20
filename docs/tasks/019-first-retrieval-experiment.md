@@ -2,8 +2,8 @@
 
 > **Audience:** Implementers and AI agents only.
 
-Status: not started
-Depends on: Task 018
+Status: externally pending — retrieval phase complete; live judge credentials absent
+Depends on: Task 018; full completion also requires Tasks 020–022
 
 ## Goal
 
@@ -25,3 +25,11 @@ retrieval and answer quality enough to justify its added latency and cost?
 - Produces a comparison table matching the shape in
   [`../context/product.md`](../context/product.md#portfolio-demonstration-scenario)
   — with real numbers, not placeholders.
+
+## Execution status
+
+The real retrieval comparison is recorded in
+[`../execution/experiments/019-retrieval-phase.md`](../execution/experiments/019-retrieval-phase.md).
+The provider and evaluators now exist, but no live judge API credential is
+available. Resume this task when a key and pinned judge model can produce real
+numbers; mocked or local placeholder scores must not enter the comparison.

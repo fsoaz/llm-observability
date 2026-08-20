@@ -3,7 +3,6 @@
 Common failures when setting up the local development environment.
 
 > **Note:** Commands and fixes below match the Task 001 spec.
-> [VERIFY] Confirm against actual behavior after Task 001 lands.
 
 ## Docker Compose fails to start
 
@@ -26,7 +25,7 @@ in a loop.
    docker compose logs postgres
    ```
 
-**Fix:** Stop conflicting services or change ports in `.env` and
+**Fix:** Stop conflicting services or change the published ports in
 `docker-compose.yml`.
 
 ## Health endpoint returns connection refused

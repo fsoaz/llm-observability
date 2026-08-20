@@ -122,12 +122,34 @@ evaluators → persist individual results → aggregate → mark the run
 completed or failed. The engine must not be tightly coupled to one AI
 application — see integration modes below.
 
+Implemented in Task 014 for Pull mode. `ApplicationRunner.execute(test_case)`
+returns an application-agnostic `ApplicationExecution` containing generated,
+retrieval, tool-call, structured-output, and runtime-metadata fields. The engine
+starts a pending run, executes every case, persists each evaluator result, and
+then completes the run with application-execution success/failure counts.
+
+Evaluator exceptions are isolated and persisted as evaluator-specific failed
+results containing only the exception type; later evaluators and cases still
+run. Runner exceptions fail only their case and are returned in the engine
+report. Fatal orchestration or persistence failures transition the run itself
+to `failed` and propagate. Because response shaping is separate from execution,
+future Push mode can supply the same `ApplicationExecution` values without
+changing evaluator contracts.
+
 ## Application integration modes
 
 - **Pull mode** (implement first, for Enterprise RAG): the platform invokes
   an `ApplicationRunner` adapter — `async def execute(test_case) -> ApplicationExecution`.
 - **Push mode** (future, for external applications): the application calls
   `POST /evaluation-runs/{id}/cases` itself.
+
+Task 017 implements Pull mode for Enterprise RAG over its real HTTP API. The
+adapter submits non-streaming chat requests, reads the authoritative persisted
+query, and maps answer, retrieved chunk IDs/citation text, measured total
+latency, model/token/cached-token usage, reported cost, groundedness, and
+citation coverage into `ApplicationExecution`. Authentication is either a real
+Bearer token or the upstream application's explicit local-only `X-Dev-User`
+bypass; exactly one is required. No retrieval or generation logic is copied.
 
 The architecture must not prevent adding Push mode later even though Pull
 mode ships first.

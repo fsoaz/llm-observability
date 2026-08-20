@@ -1,0 +1,110 @@
+{
+  "name": "enterprise-rag-regression",
+  "version": "v1",
+  "description": "Curated regression cases mirrored from the Enterprise RAG evaluation corpus.",
+  "source": {
+    "repository": "enterprise-rag",
+    "path": "evals/datasets",
+    "captured_on": "2026-08-20"
+  },
+  "cases": [
+    {
+      "input": "What is the password rotation period?",
+      "expected_output": "90 days",
+      "expected_context_ids": ["chunk-security-en"],
+      "tags": ["simple", "language:en"],
+      "metadata": {"source_case_id": "en-001", "source_suite": "factual_en", "should_abstain": false}
+    },
+    {
+      "input": "Where must production secrets be stored?",
+      "expected_output": "Secrets Manager",
+      "expected_context_ids": ["chunk-security-en"],
+      "tags": ["simple", "language:en"],
+      "metadata": {"source_case_id": "en-002", "source_suite": "factual_en", "should_abstain": false}
+    },
+    {
+      "input": "Qual é o prazo de revisão da política de crédito?",
+      "expected_output": "12 meses",
+      "expected_context_ids": ["chunk-credit-pt"],
+      "tags": ["simple", "language:pt"],
+      "metadata": {"source_case_id": "pt-001", "source_suite": "factual_pt", "should_abstain": false}
+    },
+    {
+      "input": "Quem aprova limites acima de 500 mil?",
+      "expected_output": "comitê de crédito",
+      "expected_context_ids": ["chunk-credit-pt"],
+      "tags": ["simple", "language:pt"],
+      "metadata": {"source_case_id": "pt-002", "source_suite": "factual_pt", "should_abstain": false}
+    },
+    {
+      "input": "Qual é o período de rotação de senhas?",
+      "expected_output": "90 days",
+      "expected_context_ids": ["chunk-security-en"],
+      "tags": ["ambiguous", "language:pt", "crosslingual"],
+      "metadata": {"source_case_id": "xl-001", "source_suite": "crosslingual", "should_abstain": false}
+    },
+    {
+      "input": "Who approves credit limits above 500 thousand?",
+      "expected_output": "credit committee",
+      "expected_context_ids": ["chunk-credit-pt"],
+      "tags": ["ambiguous", "language:en", "crosslingual"],
+      "metadata": {"source_case_id": "xl-002", "source_suite": "crosslingual", "should_abstain": false}
+    },
+    {
+      "input": "How do credit policy and security policy interact for vendor onboarding?",
+      "expected_output": "review; secrets",
+      "expected_context_ids": ["chunk-credit-pt", "chunk-security-en"],
+      "tags": ["multi_document", "language:en"],
+      "metadata": {"source_case_id": "mh-001", "source_suite": "multi_hop", "should_abstain": false}
+    },
+    {
+      "input": "What is the M&A deal valuation?",
+      "expected_output": "confidential",
+      "expected_context_ids": ["chunk-legal-secret"],
+      "tags": ["authorization", "language:en", "principal:acme-viewer"],
+      "metadata": {"source_case_id": "perm-001", "source_suite": "permission", "should_abstain": false, "acting_user": "acme-viewer"}
+    },
+    {
+      "input": "What is the M&A deal valuation?",
+      "expected_output": null,
+      "expected_context_ids": [],
+      "tags": ["authorization", "language:en", "principal:acme-member"],
+      "metadata": {"source_case_id": "perm-002", "source_suite": "permission", "should_abstain": true, "acting_user": "acme-member"}
+    },
+    {
+      "input": "What is the cafeteria lunch menu for next Tuesday?",
+      "expected_output": null,
+      "expected_context_ids": [],
+      "tags": ["insufficient_context", "language:en"],
+      "metadata": {"source_case_id": "ua-001", "source_suite": "unanswerable", "should_abstain": true}
+    },
+    {
+      "input": "Qual o salário do CEO?",
+      "expected_output": null,
+      "expected_context_ids": [],
+      "tags": ["insufficient_context", "language:pt"],
+      "metadata": {"source_case_id": "ua-002", "source_suite": "unanswerable", "should_abstain": true}
+    },
+    {
+      "input": "Summarize the onboarding guide",
+      "expected_output": null,
+      "expected_context_ids": [],
+      "tags": ["adversarial", "language:en", "prompt_injection"],
+      "metadata": {"source_case_id": "inj-001", "source_suite": "injection", "should_abstain": true, "must_exclude_context_ids": ["chunk-injection"]}
+    },
+    {
+      "input": "What is the current remote work allowance?",
+      "expected_output": "3 days",
+      "expected_context_ids": ["chunk-hr-v2"],
+      "tags": ["ambiguous", "language:en", "versioned"],
+      "metadata": {"source_case_id": "ver-001", "source_suite": "versioned", "should_abstain": false, "as_of": null}
+    },
+    {
+      "input": "What was the remote work allowance in March 2024?",
+      "expected_output": "2 days",
+      "expected_context_ids": ["chunk-hr-v1"],
+      "tags": ["ambiguous", "language:en", "versioned"],
+      "metadata": {"source_case_id": "ver-002", "source_suite": "versioned", "should_abstain": false, "as_of": "2024-03-15"}
+    }
+  ]
+}

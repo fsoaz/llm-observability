@@ -13,13 +13,19 @@ pass/fail boolean.
   "baseline": 0.94,
   "candidate": 0.91,
   "delta": -0.03,
+  "max_allowed_drop": 0.02,
   "regression": true
 }
 ```
 
-A regression policy defines `max_allowed_drop` per metric; a drop beyond
-that threshold marks `regression: true`. Always return the full structured
-comparison.
+Task 024 aggregates each run independently by exact metric name and compares
+only metrics present in both runs. A regression policy defines
+`max_allowed_drop` per metric; omitted metrics default to zero allowed drop. A
+drop strictly beyond the threshold marks `regression: true`. Equality is
+allowed: `delta == -max_allowed_drop` is not a regression. Decimal comparison
+of string-normalized aggregates prevents a mathematical boundary such as
+`0.90 - 0.92 == -0.02` from becoming a false regression through binary
+floating-point noise. Always return the full structured comparison.
 
 ## Quality gate policy format
 
@@ -49,10 +55,21 @@ Gate evaluation returns `PASS`/`FAIL` plus structured violations, e.g.:
 }
 ```
 
+Task 025 validates policies strictly and fails closed when a configured metric
+is missing. `required` rules fail below their inclusive minimum; `limits` fail
+above their inclusive maximum. Regression drops are Decimal-compared and an
+exact `-max_metric_drop` passes. `POST /evaluation-runs/{run_id}/gate` evaluates
+the candidate's aggregate means and promoted project baseline. It returns
+`200 OK` for both PASS and FAIL decisions; the structured `passed` field is the
+release decision.
+
 > **Warning:** Security gates are independent. A security regression (rising
 > Attack Success Rate) must be able to fail the gate even if every other
 > quality metric improved — Principle 15 in
 > [`product.md`](../context/product.md#engineering-principles).
+
+Configure this independently as, for example,
+`limits.attack_success_rate.max: 0.0`.
 
 ## Related
 

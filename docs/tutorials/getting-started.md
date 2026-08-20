@@ -2,13 +2,9 @@
 
 Take the project from zero to a running API and database in under 10 minutes.
 
-> **Note:** This tutorial completes when [Task 001](../tasks/001-bootstrap-repository.md)
-> is implemented. Commands below match the Task 001 spec.
-> [VERIFY] Run and confirm after Task 001 lands.
-
 ## Prerequisites
 
-- Docker or Podman with Compose (`docker compose` or `podman-compose`)
+- Docker or Podman with Compose (`docker compose` or `podman compose`)
 - Python 3.12+ and [`uv`](https://docs.astral.sh/uv/) (for local dev without Docker)
 - Git
 
@@ -27,8 +23,8 @@ Copy the example environment file:
 cp .env.example .env
 ```
 
-Edit `.env` only if you need non-default ports or database settings. The
-defaults work for local development.
+The fake development defaults work locally. Use different credentials for
+any non-local environment.
 
 ## 3. Start services
 
@@ -39,7 +35,7 @@ docker compose up --build
 On systems using Podman:
 
 ```bash
-podman-compose up --build
+podman compose up --build
 ```
 
 Wait until the API and PostgreSQL containers report healthy.
@@ -52,19 +48,24 @@ In a second terminal:
 curl localhost:8000/health
 ```
 
-Expected: HTTP 200 with a JSON status payload.
+Expected: HTTP 200 with this payload:
+
+```json
+{"status":"ok"}
+```
 
 ## 5. Run tests and checks (local dev)
 
-With services running, or against a test database:
+Install the locked dependencies and run the checks:
 
 ```bash
+uv sync --locked
 uv run pytest
 uv run ruff check .
 uv run mypy src
 ```
 
-Apply database migrations:
+With PostgreSQL running, apply database migrations:
 
 ```bash
 uv run alembic upgrade head

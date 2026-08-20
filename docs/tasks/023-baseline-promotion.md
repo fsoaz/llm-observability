@@ -2,7 +2,7 @@
 
 > **Audience:** Implementers and AI agents only.
 
-Status: not started
+Status: done
 Depends on: Task 015, Task 019
 
 ## Goal
@@ -23,3 +23,10 @@ Allow a completed evaluation run to become a project's approved baseline.
 
 - Only a `completed` `EvaluationRun` can be promoted — attempting to
   promote a `pending`/`running`/`failed` run is rejected and tested.
+
+## Execution note
+
+Promotion behavior is verified with deterministic test-only completed runs.
+Task 019's real Enterprise RAG run remains unpromoted while live judge
+credentials are unavailable; no mocked score is treated as an approved
+portfolio baseline.

@@ -2,21 +2,19 @@
 
 > **Audience:** Implementers and AI agents only.
 
-**Next up: Task 001 — Bootstrap repository**
-Status: not started.
+**Next up: Task 019 — Complete live Enterprise RAG experiment**
+Status: externally pending live judge credentials.
 
 Full scope, deliverables, and acceptance criteria:
-[`../tasks/001-bootstrap-repository.md`](../tasks/001-bootstrap-repository.md)
+[`../tasks/019-first-retrieval-experiment.md`](../tasks/019-first-retrieval-experiment.md)
 
-No code exists in this repository yet. The most recent work was a
-documentation pass to populate `docs/` (see
-[`work_log.md`](work_log.md)) — that pass is complete, is not itself a
-numbered task, and does not change the fact that Task 001 is next.
+Tasks 001 through 018 and Tasks 020–026 are complete. Task 019's real retrieval
+phase found no Recall@5, MRR, or NDCG@5 improvement from reranking; its live
+judge phase remains externally pending credentials and unpromoted.
 
-**Do not begin Task 001 implementation without explicit instruction** — per
-[`../standards/ai_agent_rules.md`](../standards/ai_agent_rules.md), work
-proceeds one task at a time, and this file should be updated the moment a
-new task actually starts.
+**Do not resume Task 019 without live judge credentials.** Work
+proceeds one task at a time per
+[`../standards/ai_agent_rules.md`](../standards/ai_agent_rules.md).
 
 ## How to use this file
 

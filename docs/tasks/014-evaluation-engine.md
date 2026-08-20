@@ -2,7 +2,7 @@
 
 > **Audience:** Implementers and AI agents only.
 
-Status: not started
+Status: done
 Depends on: Task 006, Task 007, Task 008–013 (at least one concrete evaluator)
 
 ## Goal

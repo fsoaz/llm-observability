@@ -9,6 +9,431 @@ tracker — see [`current_task.md`](current_task.md) for what's active and
 
 ---
 
+## 2026-08-20 — Task 026: CLI
+
+Implemented the installed `llmeval` console entrypoint with `run`, `compare`,
+and `gate` commands over the HTTP API. Run validates project ownership,
+comparison forwards repeated metric thresholds, and gate loads the same strict
+YAML/JSON policy model as the service.
+
+Exit codes are stable for CI: 0 for successful commands/passed gates, 1 for a
+valid failed gate, and 2 for malformed invocation, policy/configuration errors,
+or API failures. Added mocked-client parsing/delegation/exit tests and verified
+the installed help output. All 207 tests, Ruff, mypy, lock resolution, and
+whitespace checks pass.
+
+Tasks 001–018 and 020–026 are complete. Task 019 remains externally pending
+live judge credentials; no fake judge result was promoted or gated.
+
+---
+
+## 2026-08-20 — Task 025: QualityGate
+
+Implemented strict YAML/JSON policy models and loading, inclusive required
+minimums and maximum limits, Decimal-safe regression thresholds, and structured
+PASS/FAIL decisions with named violations. Missing configured metrics fail
+closed, and security metrics remain independent maximum limits.
+
+Added a persisted run gate endpoint plus tests for large regression, required
+and limit violations, security-only failure, missing metrics, exact boundary,
+YAML/JSON loading, and stored PASS/FAIL API flows. Verified all 201 tests, Ruff,
+mypy, and the updated offline lock.
+
+Next: Task 026 — CLI.
+
+---
+
+## 2026-08-20 — Task 024: RegressionDetector
+
+Implemented shared-metric regression detection over each run's independently
+aggregated means. Per-metric allowed drops are configurable, omitted thresholds
+default to zero, and Decimal boundary comparison deliberately treats an exact
+allowed drop as non-regressive.
+
+Added a persisted comparison endpoint that requires completed same-project,
+same-dataset runs and verifies the supplied baseline is currently promoted.
+Added unit and PostgreSQL API coverage for improvements, exact boundaries,
+clear regressions, aggregate means, unshared metrics, invalid thresholds, and
+persisted MRR comparison. Verified all 195 tests, Ruff, mypy, and whitespace
+checks; no migration or dependency changed.
+
+Next: Task 025 — QualityGate (not started).
+
+---
+
+## 2026-08-20 — Task 023: Baseline promotion
+
+Implemented the immutable Baseline domain value, one-active-per-project
+repository contract, PostgreSQL upsert persistence, migration `0008`, promotion
+and lookup use cases, and project-scoped REST endpoints. Promotion accepts only
+completed runs owned through an experiment by the target project; replacing a
+baseline retains one active row and refreshes actor/time metadata.
+
+Added unit and PostgreSQL API tests covering all non-completed statuses,
+replacement, ownership mismatch, and missing resources. Verified 186 tests,
+Ruff, mypy, migration upgrade/downgrade/upgrade, and Alembic metadata alignment.
+The credential-deferred Task 019 run was not promoted.
+
+Next: Task 024 — RegressionDetector (not started).
+
+---
+
+## 2026-08-20 — Task 022: AnswerRelevanceEvaluator
+
+Implemented provider-independent answer relevance judgment at temperature 0.
+The evaluator sends only the user request and answer, validates a strict 0–1
+score plus bounded reason code, applies a configurable 0.8 default threshold,
+and records complete judge provenance and token usage.
+
+Added explicit same-case coverage proving a supported but evasive answer scores
+1.0 on Faithfulness and 0.1 on Answer Relevance, plus direct, partial,
+off-topic, no-answer, malformed-output, metadata, context-exclusion, and
+threshold tests. Verified all 177 tests, Ruff, mypy, and whitespace checks; no
+migration or dependency changed.
+
+Next: resume Task 019's full persisted experiment now that both judge
+evaluators exist.
+
+---
+
+## 2026-08-20 — Task 021: FaithfulnessEvaluator
+
+Implemented provider-independent claim extraction and per-claim support
+judgment at temperature 0. The evaluator scores supported claims divided by
+total claims, uses a configurable pass threshold, and stores only claim text,
+support flags, and validated context indices rather than judge reasoning.
+
+Every result records provider, actual model, request ID, prompt/schema versions,
+temperature, and token usage. Added mocked-provider tests for fully faithful,
+partially faithful, unfaithful, claim-free, invalid-evidence, configuration, and
+wire-temperature behavior. Verified all 166 tests, Ruff, mypy, and whitespace
+checks; no migration or dependency changed.
+
+Next: Task 022 — AnswerRelevanceEvaluator (not started; final evaluator needed
+before Task 019 resumes).
+
+---
+
+## 2026-08-20 — Task 020: LLM judge provider abstraction
+
+Added immutable structured judge request/response values and the
+provider-agnostic `LLMJudgeProvider` protocol. Implemented a concrete OpenAI
+Responses REST adapter with strict JSON Schema output, usage/reproducibility
+metadata, environment-backed construction, and fail-closed contract parsing.
+
+Added mocked HTTP tests for the exact request, structured response mapping,
+usage fields, malformed output, configuration validation, and protocol
+substitutability. No real provider call is made in standard tests and no new
+dependency or migration was required.
+
+Next: Task 021 — FaithfulnessEvaluator (not started; required before Task 019
+can resume).
+
+---
+
+## 2026-08-20 — Task 019: Real retrieval phase
+
+Rebuilt Enterprise RAG's 14-case fixture corpus in an isolated migrated and
+seeded database through its real BGE-M3 indexing pipeline. Compared the real
+`dense_only` top-5 baseline with the real `hybrid_rerank` final-5 candidate.
+
+Recall@5, MRR, and NDCG@5 were 0.900 for both configurations; injection
+exclusion was 1.000 for both. Reranking therefore produced no measured
+retrieval benefit on the current ACL-filtered corpus. Recorded the complete
+method, caveats, slice diagnosis, and comparison in
+[`experiments/019-retrieval-phase.md`](experiments/019-retrieval-phase.md).
+
+Task 019 remains in progress. Faithfulness, Answer Relevance, generation
+latency, average cost, and platform persistence require Tasks 020–022, which
+the original dependency ordering placed after this experiment. Next: Task 020
+— LLM provider abstraction.
+
+---
+
+## 2026-08-20 — Task 018: Enterprise RAG regression dataset
+
+Added the immutable `enterprise-rag-regression-v1` manifest from all 14 real
+golden cases currently checked into the sibling Enterprise RAG project. The
+manifest covers every roadmap category, preserves upstream case/suite and
+execution metadata, and remains directly compatible with the bulk-case API.
+
+Added schema and semantic contract tests plus a PostgreSQL-backed import test.
+Documented validation, transactional import, provenance, and the deliberate
+decision not to pad the source corpus to the 100-case target. Verified all 155
+tests, Ruff, mypy, and whitespace checks. No migration or dependency changed.
+
+Next: Task 019 — Execute first retrieval experiment (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 017: Enterprise RAG adapter
+
+Implemented an authenticated Pull-mode HTTP adapter against Enterprise RAG's
+real chat-event and persisted-query contracts. It maps authoritative answer,
+retrieval/citation, latency, token/cached-token, cost, and groundedness fields
+into application-agnostic execution traces without copying RAG logic.
+
+Verified all 151 tests against the disposable PostgreSQL database, including a
+real engine run backed by a realistically faked Enterprise RAG HTTP instance,
+plus Ruff and mypy. Promoted `httpx` to a runtime dependency; no migration
+changed.
+
+Next: Task 018 — Enterprise RAG regression dataset (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 016: Aggregation service
+
+Implemented independent per-metric aggregation with count, mean, median,
+linearly interpolated p50/p90/p95/p99, and pass-based success rate. Added a
+dedicated run-summary API endpoint while preserving raw result responses.
+
+Verified all 147 tests against the disposable PostgreSQL database, including
+hand-computed multi-metric distributions and the HTTP summary flow, plus Ruff
+and mypy. No migration or dependency changed.
+
+Next: Task 017 — Enterprise RAG adapter (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 015: Full evaluation API
+
+Implemented synchronous `POST /evaluation-runs` plus run-detail and ordered
+result endpoints. The API obtains an application runner and evaluator suite from
+explicit app configuration, validates dataset/experiment ownership, executes
+through the engine use case, and exposes durable per-case metrics.
+
+Verified all 143 tests against the disposable PostgreSQL database, including a
+complete HTTP flow across retrieval, structured-output, latency, and cost
+evaluators, plus Ruff and mypy. No migration or dependency changed.
+
+Next: Task 016 — Aggregation service (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 014: EvaluationEngine
+
+Implemented Pull-mode evaluation orchestration from persisted test cases through
+an injected application runner and evaluator suite. Results are bound to run and
+case identities and persisted; evaluator failures become durable failed results
+without aborting other evaluators, while fatal infrastructure failures fail the
+run.
+
+Verified all 140 tests against the disposable PostgreSQL database, including a
+real Recall/MRR engine flow, plus Ruff and mypy. No migration, API route, or new
+dependency changed.
+
+Next: Task 015 — Full evaluation API (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 013: CostEvaluator
+
+Implemented token-based USD cost evaluation with injected provider/model rates,
+separate uncached-input, cached-input, and output charges, and optional reported
+estimate diagnostics. Added request, successful-task, and dataset aggregates.
+
+Verified 134 tests, including configuration swapping and every aggregate, plus
+Ruff and mypy. No persistence, API, migration, or dependency changed.
+
+Next: Task 014 — EvaluationEngine (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 012: LatencyEvaluator
+
+Implemented configurable per-case latency evaluation for total, retrieval,
+reranking, generation, tool, and validation timings. Added typed average and
+linearly interpolated p50/p90/p95/p99 aggregation for one latency distribution.
+
+Verified 117 tests, including a hand-computed percentile distribution, plus
+Ruff and mypy. No persistence, API, migration, or dependency changed.
+
+Next: Task 013 — CostEvaluator (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 011: StructuredOutputEvaluator
+
+Implemented strict Pydantic structured-output validation over parsed objects or
+raw JSON fallback. Results expose a binary validity metric, a deterministic
+primary status, and all normalized errors without copying rejected values.
+
+Verified 101 tests, including every required failure category, plus Ruff and
+mypy. No persistence, API, migration, or dependency changed.
+
+Next: Task 012 — LatencyEvaluator (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 010: NDCGEvaluator
+
+Implemented binary-relevance NDCG@1/@3/@5/@10 using logarithmic discount and
+ideal-DCG normalization. Duplicate retrieved IDs gain only once; empty
+relevance or ranking scores zero; perfect normalized ranking passes.
+
+Verified 91 tests, including hand-computed vectors, plus Ruff and mypy.
+
+Next: Task 011 — StructuredOutputEvaluator (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 009: MRREvaluator
+
+Implemented deterministic Mean Reciprocal Rank using the first relevant
+retrieved position. No match and empty expected/retrieved inputs score zero;
+any relevant result passes.
+
+Verified 76 tests, Ruff, and mypy. No persistence or migration changed.
+
+Next: Task 010 — NDCGEvaluator (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 008: RetrievalRecallEvaluator
+
+Implemented deterministic Recall@1/@3/@5/@10 over unique expected document
+IDs and top-K retrieved positions. Empty expected sets score 1.0, empty
+retrieval with expected documents scores 0.0, and pass requires full recall.
+
+Verified 70 tests, Ruff, and mypy. No persistence or migration changed.
+
+Next: Task 009 — MRREvaluator (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 007: Implement evaluator abstraction
+
+Implemented frozen `EvaluationCase` and `EvaluationResult` values, the async
+application-agnostic `Evaluator` protocol, and the evaluation-results
+PostgreSQL model/migration. No speculative evaluator registry was added.
+
+Verified 48 tests, Ruff, mypy, migration `0007_create_evaluation_results`, and
+Alembic metadata alignment.
+
+Next: Task 008 — RetrievalRecallEvaluator (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 006: Implement EvaluationRun
+
+Implemented the immutable EvaluationRun lifecycle, target validation, async
+repository, and PostgreSQL migration. Domain logic rejects invalid transitions
+and negative completion counts; persistence constrains statuses, timestamps,
+counts, and indexed dataset/experiment references.
+
+Verified 44 tests, Ruff, mypy, migration `0006_create_evaluation_runs`, and
+Alembic metadata alignment.
+
+Next: Task 007 — Implement evaluator abstraction (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 005: Implement Experiment
+
+Implemented Experiment end to end with project validation, arbitrary nested
+JSON configuration, reproducibility fields, async PostgreSQL repository,
+migration, and create/list/detail APIs.
+
+Verified 36 tests, Ruff, mypy, migration `0005_create_experiments`, and
+Alembic metadata alignment.
+
+Next: Task 006 — Implement EvaluationRun (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 004: Implement TestCase
+
+Implemented TestCase validation, domain and repository contracts, single and
+bulk creation use cases, PostgreSQL persistence, and REST single/bulk/list
+routes. Bulk imports accept up to 1000 cases and commit in one transaction;
+list requests support indexed `tag` filtering.
+
+Verified all 31 tests, Ruff, mypy, migration `0004_create_test_cases`, Alembic
+metadata alignment, the rebuilt Compose stack, and the live cases route.
+
+Files touched: TestCase domain, application, persistence, API, migration,
+unit/integration tests, and API/domain/execution documentation.
+
+Next: Task 005 — Implement Experiment (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 003: Implement Dataset
+
+Implemented versioned Dataset creation end to end: frozen domain entity,
+repository contract, create/list/get use cases, async SQLAlchemy repository,
+PostgreSQL JSONB model and migration, and REST create/list/detail endpoints.
+
+Dataset versions are append-only, `(project_id, name, version)` is unique, and
+new versions never update prior rows. Added unit and isolated PostgreSQL tests
+for immutability, version creation, persistence, API behavior, missing
+resources, and duplicate conflicts.
+
+Verified all 20 tests, Ruff, mypy, migration `0003_create_datasets`, Alembic
+metadata alignment, the rebuilt Compose stack, and live Dataset routes.
+
+Files touched: Dataset-specific domain, application, persistence, API,
+migration, tests, and API/domain/execution documentation.
+
+Next: Task 004 — Implement TestCase (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 002: Implement Project domain
+
+Implemented Project registration end to end: immutable domain entity,
+repository contract, create/list/get use cases, async SQLAlchemy repository,
+PostgreSQL model and migration, and REST create/list/detail endpoints.
+
+Added unit tests and isolated PostgreSQL integration tests covering persistence,
+API success paths, missing records, validation, and duplicate-slug conflicts.
+Verified all 11 tests, Ruff, mypy, migration `0002_create_projects`, the rebuilt
+Compose stack, and the live `/projects` route.
+
+Files touched: Project-specific modules under `src/domain/`,
+`src/application/`, `src/infrastructure/`, and `src/presentation/`; migration
+and tests; API/domain/execution documentation.
+
+Next: Task 003 — Implement Dataset (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
+## 2026-08-20 — Task 001: Bootstrap repository
+
+Implemented the Python 3.12 FastAPI bootstrap with an environment-backed
+configuration, `GET /health`, async API test, PostgreSQL Compose service,
+async Alembic setup and empty initial revision, multi-stage image, and the
+`uv`-managed lint/type/test workflow.
+
+Verified both containers healthy, the health response over HTTP, migration
+revision `0001_initial`, pytest, Ruff, and mypy.
+
+Files touched: project and container configuration at the repository root,
+`src/`, `tests/`, `migrations/`, and Task 001 workflow documentation.
+
+Next: Task 002 — Implement Project domain (not started; see
+[`current_task.md`](current_task.md)).
+
+---
+
 ## 2026-08-19 — Documentation architecture
 
 Implemented Diátaxis-aligned documentation structure: reference docs

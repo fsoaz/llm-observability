@@ -8,17 +8,43 @@ application.
 
 ## Getting Started
 
-> **Note:** Application code is not implemented yet. Task 001 (bootstrap) is
-> next. See [`docs/execution/current_task.md`](docs/execution/current_task.md).
-
-When Task 001 lands:
-
 1. Clone this repository
 2. Copy `.env.example` to `.env`
 3. Run `docker compose up --build`
-4. Verify with `curl localhost:8000/health`
+4. Run `uv run alembic upgrade head`
+5. Verify with `curl localhost:8000/health`
+
+The health endpoint returns:
+
+```json
+{"status":"ok"}
+```
+
+Run the local checks with:
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run mypy src
+```
+
+To evaluate the sibling Enterprise RAG application, configure
+`ENTERPRISE_RAG_BASE_URL` and exactly one of `ENTERPRISE_RAG_BEARER_TOKEN` or
+the local-only `ENTERPRISE_RAG_DEV_USER`; see
+[`docs/how-to/integrate-an-application.md`](docs/how-to/integrate-an-application.md).
 
 Full walkthrough: [`docs/tutorials/getting-started.md`](docs/tutorials/getting-started.md)
+
+## Project Status
+
+Tasks 001–018 and 020–026 are implemented, including deterministic and
+LLM-judge evaluators, baselines, regression comparison, quality gates, and the
+`llmeval` CLI. Task 019's real retrieval comparison is complete; its live
+generation/judge phase is intentionally pending until `OPENAI_API_KEY` and
+`OPENAI_JUDGE_MODEL` are available. No placeholder judge scores are used.
+
+See [`docs/execution/current_task.md`](docs/execution/current_task.md) for the
+authoritative active-work state.
 
 ## Documentation
 

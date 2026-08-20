@@ -3,9 +3,9 @@
 Promote an evaluation run as baseline, compare a candidate run, and evaluate
 a quality gate policy.
 
-> **Note:** This tutorial is planned for **Milestone 7** (Tasks 023–025).
-> It is not available until baseline promotion, regression detection, and
-> quality gates are implemented.
+Tasks 023–025 implement this workflow. Use deterministic test runs while live
+judge credentials are unavailable; never promote mocked judge scores as a real
+portfolio baseline.
 
 ## What you will do
 
@@ -19,6 +19,30 @@ a quality gate policy.
 
 - Completed [`first-evaluation.md`](first-evaluation.md)
 - At least one baseline and one candidate run
+
+## Promote and evaluate
+
+Promote a completed run:
+
+```bash
+curl --fail-with-body -H 'Content-Type: application/json' \
+  -d '{"evaluation_run_id":42,"created_by":"quality-owner"}' \
+  http://localhost:8000/projects/1/baseline
+```
+
+Compare a completed candidate and evaluate a policy:
+
+```bash
+curl --fail-with-body \
+  'http://localhost:8000/evaluation-runs/52/compare/42?threshold=mrr=0.02'
+
+curl --fail-with-body -H 'Content-Type: application/json' \
+  --data-binary @quality-gate.json \
+  http://localhost:8000/evaluation-runs/52/gate
+```
+
+Read `passed` and every violation. HTTP success does not mean the release gate
+passed.
 
 ## Related
 

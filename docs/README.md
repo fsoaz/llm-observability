@@ -19,9 +19,9 @@ Learning-oriented, sequential walkthroughs.
 
 | Doc | Status |
 |---|---|
-| [`tutorials/getting-started.md`](tutorials/getting-started.md) | Draft — completes with Task 001 |
-| [`tutorials/first-evaluation.md`](tutorials/first-evaluation.md) | Planned — Milestone 3 |
-| [`tutorials/baseline-and-gate.md`](tutorials/baseline-and-gate.md) | Planned — Milestone 7 |
+| [`tutorials/getting-started.md`](tutorials/getting-started.md) | Available |
+| [`tutorials/first-evaluation.md`](tutorials/first-evaluation.md) | Available |
+| [`tutorials/baseline-and-gate.md`](tutorials/baseline-and-gate.md) | Available |
 
 ## How-To Guides
 
@@ -29,11 +29,11 @@ Goal-oriented problem solvers.
 
 | Doc | Status |
 |---|---|
-| [`how-to/troubleshooting.md`](how-to/troubleshooting.md) | Draft — completes with Task 001 |
-| [`how-to/add-an-evaluator.md`](how-to/add-an-evaluator.md) | Planned — Task 007 |
-| [`how-to/integrate-an-application.md`](how-to/integrate-an-application.md) | Planned — Task 017 |
-| [`how-to/configure-quality-gate.md`](how-to/configure-quality-gate.md) | Planned — Task 025 |
-| [`how-to/run-from-ci.md`](how-to/run-from-ci.md) | Planned — Task 026 |
+| [`how-to/troubleshooting.md`](how-to/troubleshooting.md) | Available |
+| [`how-to/add-an-evaluator.md`](how-to/add-an-evaluator.md) | Available |
+| [`how-to/integrate-an-application.md`](how-to/integrate-an-application.md) | Available |
+| [`how-to/configure-quality-gate.md`](how-to/configure-quality-gate.md) | Available |
+| [`how-to/run-from-ci.md`](how-to/run-from-ci.md) | Available |
 
 ## Reference
 
@@ -47,7 +47,7 @@ Exact facts — single source of truth.
 | [`reference/api.md`](reference/api.md) | REST API routes |
 | [`reference/domain-model.md`](reference/domain-model.md) | Entities and EvaluationCase |
 | [`reference/evaluator-contract.md`](reference/evaluator-contract.md) | Evaluator protocol and categories |
-| [`reference/cli.md`](reference/cli.md) | `llmeval` CLI (Milestone 8) |
+| [`reference/cli.md`](reference/cli.md) | `llmeval` CLI commands and exit codes |
 
 ## Explanation
 

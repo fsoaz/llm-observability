@@ -21,9 +21,7 @@ class _InputTokenDetails(BaseModel):
 class _Usage(BaseModel):
     input_tokens: int = Field(ge=0)
     output_tokens: int = Field(ge=0)
-    input_tokens_details: _InputTokenDetails = Field(
-        default_factory=_InputTokenDetails
-    )
+    input_tokens_details: _InputTokenDetails = Field(default_factory=_InputTokenDetails)
 
 
 class _OutputText(BaseModel):

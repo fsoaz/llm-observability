@@ -41,8 +41,7 @@ class FakeTestCaseRepository:
     ) -> list[DomainTestCase]:
         self.bulk_calls += 1
         created = [
-            make_case(index + 1, dataset_id, case)
-            for index, case in enumerate(cases)
+            make_case(index + 1, dataset_id, case) for index, case in enumerate(cases)
         ]
         self.cases.extend(created)
         return created

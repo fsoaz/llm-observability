@@ -59,9 +59,7 @@ class HttpEvaluationClient:
         experiment_id: int,
     ) -> object:
         with httpx.Client(base_url=self.base_url, headers=self.headers) as client:
-            experiment = self._json_object(
-                client.get(f"/experiments/{experiment_id}")
-            )
+            experiment = self._json_object(client.get(f"/experiments/{experiment_id}"))
             dataset = self._json_object(client.get(f"/datasets/{dataset_id}"))
             if experiment.get("project_id") != project_id:
                 raise ValueError("experiment does not belong to --project")

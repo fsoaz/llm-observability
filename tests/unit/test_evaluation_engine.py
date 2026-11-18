@@ -223,9 +223,7 @@ async def test_engine_builds_case_without_application_identity() -> None:
 async def test_engine_continues_after_runner_failure_and_counts_cases() -> None:
     engine = EvaluationEngine(
         run_repository=FakeRunRepository(_pending_run()),
-        test_case_repository=FakeTestCaseRepository(
-            [_test_case(10), _test_case(11)]
-        ),
+        test_case_repository=FakeTestCaseRepository([_test_case(10), _test_case(11)]),
         result_repository=FakeResultRepository(),
         runner=FakeRunner({10}),
         evaluators=[PassingEvaluator()],

@@ -24,9 +24,15 @@ Run the local checks with:
 
 ```bash
 uv run pytest
+uv run ruff format --check src tests migrations
 uv run ruff check .
 uv run mypy src
 ```
+
+GitHub Actions installs the locked dependencies and runs these checks with a
+disposable PostgreSQL 17 database. To run the database tests locally, set
+`TEST_DATABASE_URL` to an `asyncpg` connection URL for a disposable database
+whose name ends in `_test`.
 
 To evaluate the sibling Enterprise RAG application, configure
 `ENTERPRISE_RAG_BASE_URL` and exactly one of `ENTERPRISE_RAG_BEARER_TOKEN` or

@@ -66,9 +66,7 @@ class StructuredOutputEvaluator:
             errors = [self._normalize_error(error) for error in exc.errors()]
             categories = {error["category"] for error in errors}
             status = next(
-                category
-                for category in _CATEGORY_PRIORITY
-                if category in categories
+                category for category in _CATEGORY_PRIORITY if category in categories
             )
             return self._invalid_result(status=status, errors=errors)
 

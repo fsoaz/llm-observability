@@ -85,9 +85,7 @@ class CostEvaluator:
             uncached_tokens * pricing.input_per_million_usd / _TOKENS_PER_MILLION
         )
         cached_input_cost = (
-            cached_tokens
-            * pricing.cached_input_per_million_usd
-            / _TOKENS_PER_MILLION
+            cached_tokens * pricing.cached_input_per_million_usd / _TOKENS_PER_MILLION
         )
         output_cost = (
             output_tokens * pricing.output_per_million_usd / _TOKENS_PER_MILLION
@@ -131,9 +129,7 @@ def aggregate_cost(
 ) -> CostAggregates:
     """Aggregate request costs for one dataset execution."""
 
-    samples = [
-        _validated_non_negative_number(value, name="cost") for value in costs
-    ]
+    samples = [_validated_non_negative_number(value, name="cost") for value in costs]
     if not samples:
         raise ValueError("cost aggregation requires at least one request")
     if isinstance(successful_tasks, bool) or not isinstance(successful_tasks, int):

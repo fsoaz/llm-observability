@@ -203,9 +203,7 @@ class EnterpriseRAGRunner:
     @staticmethod
     def _reject_error_event(events: list[_Event]) -> None:
         if any(event.event == "error" for event in events):
-            raise EnterpriseRAGContractError(
-                "Enterprise RAG returned an error event"
-            )
+            raise EnterpriseRAGContractError("Enterprise RAG returned an error event")
 
     @staticmethod
     def _validate[T: BaseModel](model: type[T], value: object) -> T:

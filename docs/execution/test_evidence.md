@@ -23,6 +23,20 @@ $ uv run mypy src
 <result>
 ```
 
+## P2 — Repository CI
+
+2026-11-17 · Clean Linux source copy with Python 3.12.14 and a disposable
+`postgres:17-alpine` database.
+
+| Command | Result |
+| --- | --- |
+| `uv sync --locked` | `Installed 41 packages` |
+| `uv run --locked ruff format --check src tests migrations` | `114 files already formatted` |
+| `uv run --locked ruff check .` | `All checks passed!` |
+| `uv run --locked mypy src` | `Success: no issues found in 67 source files` |
+| `uv run --offline --locked pytest -q -ra` with `TEST_DATABASE_URL` | `207 passed in 32.48s`, including all database tests |
+| `actionlint .github/workflows/ci.yml` | Exit 0 |
+
 ## Task 026 — CLI
 Date: 2026-08-20
 

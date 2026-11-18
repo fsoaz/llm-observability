@@ -55,9 +55,7 @@ async def test_provider_maps_strict_response_and_usage() -> None:
                 "output": [
                     {
                         "type": "message",
-                        "content": [
-                            {"type": "output_text", "text": '{"score":0.75}'}
-                        ],
+                        "content": [{"type": "output_text", "text": '{"score":0.75}'}],
                     }
                 ],
                 "usage": {

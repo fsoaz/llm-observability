@@ -99,9 +99,7 @@ async def test_api_imports_enterprise_rag_regression_v1(
     api_client: AsyncClient,
 ) -> None:
     manifest = json.loads(
-        Path("datasets/enterprise-rag-regression-v1.json").read_text(
-            encoding="utf-8"
-        )
+        Path("datasets/enterprise-rag-regression-v1.json").read_text(encoding="utf-8")
     )
     project_response = await api_client.post(
         "/projects",

@@ -48,9 +48,7 @@ def aggregate_results(results: list[EvaluationResult]) -> list[MetricAggregation
                 p90=_percentile(scores, 0.90),
                 p95=_percentile(scores, 0.95),
                 p99=_percentile(scores, 0.99),
-                success_rate=(
-                    sum(result.passed for result in metric_results) / count
-                ),
+                success_rate=(sum(result.passed for result in metric_results) / count),
             )
         )
     return aggregations

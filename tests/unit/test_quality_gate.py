@@ -16,9 +16,7 @@ def _delta(metric: str, delta: float) -> RegressionDelta:
 
 def test_quality_gate_blocks_large_regression() -> None:
     gate = QualityGate(
-        QualityGatePolicy.model_validate(
-            {"regression": {"max_metric_drop": 0.02}}
-        )
+        QualityGatePolicy.model_validate({"regression": {"max_metric_drop": 0.02}})
     )
 
     decision = gate.evaluate({"faithfulness": 0.9}, [_delta("faithfulness", -0.03)])

@@ -263,8 +263,7 @@ class QualityGateResponse(BaseModel):
         return cls(
             passed=decision.passed,
             violations=[
-                GateViolationResponse.from_domain(item)
-                for item in decision.violations
+                GateViolationResponse.from_domain(item) for item in decision.violations
             ],
         )
 
@@ -384,9 +383,7 @@ def _parse_thresholds(values: list[str]) -> dict[str, float]:
     for value in values:
         metric, separator, raw_threshold = value.partition("=")
         if not separator or not metric or metric in thresholds:
-            raise ValueError(
-                "threshold must use unique non-empty metric=value entries"
-            )
+            raise ValueError("threshold must use unique non-empty metric=value entries")
         try:
             thresholds[metric] = float(raw_threshold)
         except ValueError as exc:

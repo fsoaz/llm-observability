@@ -38,8 +38,7 @@ class NDCGEvaluator:
             seen.add(context_id)
         ideal_relevant_count = min(len(expected), self.k)
         ideal_dcg = sum(
-            1.0 / log2(rank + 1)
-            for rank in range(1, ideal_relevant_count + 1)
+            1.0 / log2(rank + 1) for rank in range(1, ideal_relevant_count + 1)
         )
         score = 0.0 if ideal_dcg == 0.0 else dcg / ideal_dcg
 

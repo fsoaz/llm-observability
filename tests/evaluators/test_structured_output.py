@@ -50,9 +50,7 @@ async def test_structured_output_evaluator_accepts_raw_json() -> None:
     result = await StructuredOutputEvaluator(StructuredResponse).evaluate(
         EvaluationCase(
             input="question",
-            actual_output=(
-                '{"answer":"result","confidence":0.9,"kind":"answer"}'
-            ),
+            actual_output=('{"answer":"result","confidence":0.9,"kind":"answer"}'),
         )
     )
 

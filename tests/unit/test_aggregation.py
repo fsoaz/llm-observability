@@ -54,9 +54,7 @@ def test_aggregation_matches_hand_computed_per_metric_distributions() -> None:
 
 
 def test_aggregation_returns_one_value_for_singleton_metric() -> None:
-    aggregation = aggregate_results(
-        [_result("mrr", 0.5, passed=True)]
-    )[0]
+    aggregation = aggregate_results([_result("mrr", 0.5, passed=True)])[0]
 
     assert aggregation.count == 1
     assert aggregation.mean == 0.5

@@ -138,9 +138,7 @@ async def test_full_evaluation_flow_through_api(api_client: AsyncClient) -> None
         assert get_response.status_code == 200
         assert get_response.json() == created
 
-        results_response = await api_client.get(
-            f"/evaluation-runs/{run_id}/results"
-        )
+        results_response = await api_client.get(f"/evaluation-runs/{run_id}/results")
         assert results_response.status_code == 200
         results = results_response.json()
         assert [result["metric_name"] for result in results] == [
@@ -162,9 +160,7 @@ async def test_full_evaluation_flow_through_api(api_client: AsyncClient) -> None
             if result["metric_name"] != "ndcg_at_5"
         )
 
-        summary_response = await api_client.get(
-            f"/evaluation-runs/{run_id}/summary"
-        )
+        summary_response = await api_client.get(f"/evaluation-runs/{run_id}/summary")
         assert summary_response.status_code == 200
         summary = summary_response.json()
         assert [item["metric_name"] for item in summary] == [

@@ -23,9 +23,11 @@ for what's active right now.
 | 11 | Human Evaluation | review API, accept/reject, reason codes, human acceptance rate, judge-vs-human comparison | — | not started |
 | 12 | Dashboard | project overview, experiment comparison, regressions, latency, cost, security, human acceptance | Only starts once backend evaluation workflows are stable | not started |
 
-**CI integration note (Section 24):** The local CLI milestone is complete.
-Repository-specific GitHub Actions wiring remains a separate integration; use
-the stable CLI exit codes documented in
+**CI integration note (Section 24):** The local CLI milestone is complete,
+and this repository's own GitHub Actions validation workflow
+(`.github/workflows/ci.yml`) runs formatting, linting, strict typing, and
+PostgreSQL 17 tests. Downstream application repositories can gate releases
+using the stable CLI exit codes documented in
 [`../reference/cli.md`](../reference/cli.md).
 
 ## MVP completion criteria

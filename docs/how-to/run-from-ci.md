@@ -26,8 +26,11 @@ Exit 0 passes, exit 1 is a valid failed release decision, and exit 2 means the
 command, policy, configuration, or API execution failed. Preserve the printed
 JSON as a CI artifact so violations remain reviewable.
 
-> **Note:** Task 026 intentionally does not add a repository-specific GitHub
-> Actions workflow. The command is now available for that separate integration.
+> **Note:** This repository's own GitHub Actions workflow
+> (`.github/workflows/ci.yml`) runs formatting, linting, type checking, and
+> pytest against PostgreSQL 17. Use `llmeval` as shown above in target AI
+> application repositories to gate their releases against a running evaluation
+> platform instance.
 
 ## Related
 

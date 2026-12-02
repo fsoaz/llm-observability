@@ -81,3 +81,7 @@ Work proceeds one task at a time. Before starting:
 1. Read [`docs/execution/current_task.md`](docs/execution/current_task.md)
 2. Follow [`docs/standards/ai_agent_rules.md`](docs/standards/ai_agent_rules.md)
 3. Update docs in the same PR when behavior or workflow changes
+
+## License
+
+Apache License 2.0 — see [`LICENSE`](LICENSE).

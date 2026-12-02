@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- Apache License 2.0 (`LICENSE`)
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`) validating formatting,
+  linting, strict typing, and PostgreSQL 17 integration tests
 - Installed `llmeval run`, `compare`, and `gate` commands with stable CI exit
   codes, strict policy loading, project validation, and HTTP delegation
 - Strict YAML/JSON quality policies, structured release-gate violations,
@@ -78,10 +81,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Diátaxis-aligned documentation structure under `docs/`
 - Reference docs: glossary, metrics, API, domain model, evaluator contract,
   policies, CLI
-- Tutorials: getting-started (draft), first-evaluation and baseline-and-gate
-  (planned stubs)
-- How-to guides: troubleshooting (draft), evaluator, integration, quality gate,
-  CI (planned stubs)
+- Tutorials: getting-started, first-evaluation, and baseline-and-gate
+- How-to guides: troubleshooting, add-an-evaluator, integrate-an-application,
+  configure-quality-gate, and run-from-ci
 - Documentation standards (`docs/standards/documentation.md`)
 - Expanded README with documentation map and implementer links
 

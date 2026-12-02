@@ -16,8 +16,9 @@ class Evaluator(Protocol):
     async def evaluate(self, case: EvaluationCase) -> EvaluationResult: ...
 ```
 
-Implemented in Task 007. No registry exists yet because there is only one
-contract and no concrete evaluator requiring discovery until Task 008.
+Implemented in Task 007. No dynamic plugin registry is used; concrete
+evaluators are passed explicitly as a list to `create_app` (or assembled by
+`get_evaluator_suite` in `src/presentation/api/routers/evaluation_runs.py`).
 
 `EvaluationResult` contains evaluator name/version, metric name, score, passed
 flag, details, and creation time. Persistence identifiers are optional while an

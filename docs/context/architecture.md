@@ -21,8 +21,8 @@ without it.
 interfaces (no vendor lock-in at the interface level).
 
 **Development:** Docker, Docker Compose, pytest, pytest-asyncio, Ruff, mypy,
-GitHub Actions (added later — see [`roadmap.md`](roadmap.md) Milestone 8/CI
-notes).
+GitHub Actions (`.github/workflows/ci.yml` — formatting, linting, strict
+typing, and PostgreSQL 17 integration tests).
 
 **Frontend:** not required for the MVP. Next.js + TypeScript later, only
 after backend evaluation workflows are stable (Milestone 12).
@@ -61,8 +61,7 @@ Regression Analysis
 Quality Gates
 ```
 
-**Future integration** (CI gate, Milestone 8/Section 24 — do not build before
-the local CLI works reliably):
+**Downstream CI gate** (enabled by the Milestone 8 `llmeval` CLI):
 
 ```
 GitHub Pull Request → LLM Eval CLI → Evaluation Platform
@@ -77,27 +76,27 @@ GitHub Pull Request → LLM Eval CLI → Evaluation Platform
 ## Repository structure
 
 ```
+.github/workflows/    CI validation workflow (ci.yml)
+datasets/             versioned evaluation datasets (enterprise-rag-regression-v1.json)
 src/
-  domain/            entities, evaluator protocol/types, value objects, exceptions
-  application/        use_cases, services (engine, regression, gate, cost), ports
-  infrastructure/    persistence (Postgres), evaluators (concrete impls), llm adapters, telemetry
+  domain/             entities, evaluator protocol/types, value objects, exceptions
+  application/        use_cases, services (engine, aggregation, regression, gate), ports
+  infrastructure/     persistence (Postgres), evaluators (concrete impls), llm adapters, application runners
   presentation/       api (FastAPI routes), cli
 tests/
-  unit/ integration/ evaluators/ fixtures/
+  unit/ integration/ evaluators/ datasets/
 migrations/           Alembic
-docker/ docs/
-pyproject.toml docker-compose.yml Dockerfile README.md
+docs/                 Diátaxis documentation, task specs, execution logs
+pyproject.toml docker-compose.yml Dockerfile LICENSE README.md
 ```
 
 **Deliberate deviation from a literal upfront build-out:** these layered
-folders (`domain/`, `application/`, `infrastructure/`) are created
-incrementally, task by task, as real code needs them — not pre-scaffolded
+folders (`domain/`, `application/`, `infrastructure/`) were created
+incrementally, task by task, as real code needed them — not pre-scaffolded
 with empty placeholder files. See
 [`../standards/ai_agent_rules.md`](../standards/ai_agent_rules.md) ("no
 placeholder sprawl, no unused abstractions"). `Dockerfile` and
-`docker-compose.yml` live at the repo root (siblings of `docker/`, not
-inside it) — `docker/` is reserved for auxiliary docker assets (init
-scripts, etc.) added only when something concrete belongs there.
+`docker-compose.yml` live at the repo root.
 
 ## Core domain model
 

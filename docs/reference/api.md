@@ -1,14 +1,13 @@
 # API Reference
 
-REST API surface for the MVP. All routes are implementation targets — nothing
-here is built until the corresponding tasks land. See
+REST API surface for the MVP. All routes below are implemented (with Push
+mode's `POST /evaluation-runs/{id}/cases` deferred past MVP). See
 [`../tasks/015-full-evaluation-api.md`](../tasks/015-full-evaluation-api.md)
 for the full evaluation flow.
 
 > **Note:** When the API is running locally, FastAPI auto-generates interactive
 > docs at `/docs` and the OpenAPI schema at `/openapi.json`. This file is the
-> narrative reference; `/openapi.json` is the machine-readable source of truth
-> once implemented.
+> narrative reference; `/openapi.json` is the machine-readable source of truth.
 
 ## General conventions
 

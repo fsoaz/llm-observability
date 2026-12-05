@@ -472,3 +472,8 @@ Files touched: `docs/context/product.md`, `docs/context/architecture.md`,
 
 Next: Task 001 — Bootstrap repository (not started; see
 [`current_task.md`](current_task.md)).
+
+## Local Compose port exposure
+
+Restricted the API and database host ports to IPv4 loopback and documented the
+local trust boundary and Docker version caveat. Task 019 is independent.

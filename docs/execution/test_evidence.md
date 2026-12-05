@@ -496,3 +496,13 @@ Running upgrade 0005_create_experiments -> 0006_create_evaluation_runs
 $ uv run alembic check
 No new upgrade operations detected.
 ```
+
+## Local Compose port exposure
+
+Podman 6.2.1 with podman-compose 1.6.0 rendered the two IPv4 loopback
+publications. Running containers published exactly 127.0.0.1:8000 (API) and
+127.0.0.1:5432 (PostgreSQL). Host-side health, Alembic upgrade to 0008, and
+GET /projects succeeded. TCP connections from the host to both ports on each
+of its two LAN IPv4 addresses failed. Peer reachability and Docker Engine
+behavior were unverified. Locked Ruff format, Ruff lint and mypy passed.
+Pytest passed all 207 tests with a separate disposable PostgreSQL 17 database.

@@ -38,6 +38,14 @@ On systems using Podman:
 podman compose up --build
 ```
 
+Compose publishes the API and PostgreSQL on IPv4 loopback. Host-side Alembic
+uses the database port, while the API connects internally to `postgres:5432`.
+Other processes on the host can reach both ports, so protect database credentials.
+Shared deployments require restricted ingress, authenticated access and transport
+protection appropriate to the network. On Docker Engine versions before 28.0.0,
+peers on the same network segment may reach localhost publications. See the
+[Docker port-publishing documentation](https://docs.docker.com/engine/network/port-publishing/).
+
 Wait until the API and PostgreSQL containers report healthy.
 
 ## 4. Verify the health endpoint

@@ -568,3 +568,9 @@ Reviewer: Codex
 - Confirmed a PostgreSQL-backed engine run receives populated generation,
   retrieval, citation, latency, usage, cost, and verdict fields through a
   realistically faked HTTP server.
+
+## Local Compose port exposure
+
+Both services previously published on all host interfaces. The quickstart runs
+Alembic on the host, so both ports require loopback publication. P1 remediation
+priority reflects the local-development baseline. Remote severity is provisional.

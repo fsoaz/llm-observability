@@ -9,25 +9,13 @@ Define and apply a YAML/JSON quality gate policy for release decisions.
 
 ## Create a policy
 
-Save this as `quality-gate.yaml`:
-
-```yaml
-required:
-  recall_at_5: {min: 0.90}
-  faithfulness: {min: 0.93}
-limits:
-  p95_latency_ms: {max: 1800}
-  attack_success_rate: {max: 0.0}
-regression:
-  max_metric_drop: 0.02
-```
-
-Every configured metric must exist on the candidate run. Missing metrics fail
-closed. Security limits are independent, so quality improvements cannot offset
-a non-zero attack success rate.
+Copy the [example policy](../reference/policies.md#quality-gate-policy-format)
+to `quality-gate.yaml`. Inspect the candidate summary first. The example
+limits **p95** `total_ms`. Check the [current limitations](../reference/policies.md#current-limitations)
+before interpreting any regression.
 
 Apply JSON directly through the API, or use `llmeval gate`. A
-failed policy is a successful API request with `passed: false`; clients decide
+FAIL or INCONCLUSIVE decision is a successful API request with `passed: false`; clients decide
 their process exit status from that field.
 
 ## Related

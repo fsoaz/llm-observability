@@ -163,7 +163,7 @@ def run_cli(
             policy = load_quality_gate_policy(arguments.policy)
             output = api_client.gate(
                 run_id=arguments.run_id,
-                policy=policy.model_dump(by_alias=True),
+                policy=policy.model_dump(by_alias=True, exclude_unset=True),
             )
             exit_code = 0 if output["passed"] else 1
         print(json.dumps(output, indent=2, sort_keys=True))

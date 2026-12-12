@@ -93,3 +93,43 @@ def test_loads_json_and_yaml_policy_files(tmp_path: object) -> None:
     yaml_path.write_text("required:\n  mrr:\n    min: 0.8\n", encoding="utf-8")
 
     assert load_quality_gate_policy(json_path) == load_quality_gate_policy(yaml_path)
+
+
+def test_empty_policy_or_missing_obligations_never_approve() -> None:
+    for raw, metrics in [
+        ({}, {}),
+        ({"required": {}}, {"mrr": 1.0}),
+        ({"regression": {"max_metric_drop": 0}}, {"mrr": 1.0}),
+        ({"regression": {"thresholds": {"mrr": 0.1}}}, {"mrr": 1.0}),
+        ({"limits": {"total_ms": {"max": 100}}}, {"total_ms": float("nan")}),
+    ]:
+        decision = QualityGate(QualityGatePolicy.model_validate(raw)).evaluate(
+            metrics, []
+        )
+        assert decision.outcome == "INCONCLUSIVE"
+        assert decision.passed is False
+
+
+def test_valid_violation_takes_precedence_over_missing_observation() -> None:
+    policy = QualityGatePolicy.model_validate(
+        {
+            "required": {"mrr": {"min": 0.7}},
+            "limits": {"attack_success_rate": {"max": 0}},
+        }
+    )
+    decision = QualityGate(policy).evaluate({"attack_success_rate": 0.1}, [])
+    assert decision.outcome == "FAIL"
+    assert {v.metric for v in decision.violations} == {"mrr", "attack_success_rate"}
+
+
+def test_per_metric_degradation_tolerance() -> None:
+    policy = QualityGatePolicy.model_validate(
+        {"regression": {"thresholds": {"total_ms": 200, "mrr": 0.01}}}
+    )
+    gate = QualityGate(policy)
+    metrics = {"total_ms": 1200, "mrr": 0.8}
+    for change, expected in [(-200, "PASS"), (200, "PASS"), (201, "FAIL")]:
+        decision = gate.evaluate(
+            metrics, [_delta("total_ms", change), _delta("mrr", -0.01)]
+        )
+        assert decision.outcome == expected

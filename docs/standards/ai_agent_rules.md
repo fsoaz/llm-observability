@@ -7,6 +7,28 @@ project. They exist to keep a rapidly-evolving evaluation codebase simple
 and reviewable, per [`../context/product.md`](../context/product.md#engineering-principles)
 principles 1, 8, 9, and 10 in particular.
 
+## Scope and authority
+
+Act as an engineering partner. Investigate independently, challenge assumptions
+with evidence and distinguish observations, interpretations, proposals and owner
+decisions. Trace the plan to acceptance criteria. Within an approved scope,
+implement, test, update related docs, validate and fix defects introduced by
+the change. Report material conflicts before proceeding with affected work.
+
+Keep one active numbered implementation task unless authorized otherwise.
+Obtain owner approval for scope, active task or roadmap changes, consequential
+architecture or dependency decisions, unrelated refactoring, destructive data
+operations, paid calls, cloud changes and releases. Discovery of a defect alone
+does not authorize its repair. Record significant out-of-scope findings through
+the agreed process. Distinguish severity in a supported environment from
+scheduling priority. A deferred capability alone is not a defect.
+
+Use the GitHub CLI for GitHub work. Prefer short-lived `fs/` branches over
+direct changes on `main` and one coherent change per PR. Review and run
+applicable checks before merge. Prefer squash merging unless individual commits
+carry useful history. Obtain explicit authorization for commits, pushes, merges,
+repository protection changes and other consequential Git operations.
+
 ## Working process, per task
 
 1. Inspect current repository state before writing anything.
@@ -35,7 +57,7 @@ principles 1, 8, 9, and 10 in particular.
 
 ## Definition of Done
 
-A task is not complete unless:
+For an implementation task, require all of the following.
 
 - Implementation is finished.
 - Unit tests exist.
@@ -54,6 +76,28 @@ A task is not complete unless:
 Record test-run evidence in
 [`../execution/test_evidence.md`](../execution/test_evidence.md) and any
 review findings in [`../execution/review_notes.md`](../execution/review_notes.md).
+
+## Review and maturity
+
+Review the actual diff against scope and acceptance criteria. Check correctness,
+architecture, evaluation integrity, confidentiality, failure handling, transaction
+boundaries, compatibility, tests, simplicity and documentation. Resolve blocking
+findings within scope and rerun affected checks. Report remaining blockers,
+assumptions, skipped checks and unverified claims. For documentation alone,
+check links, examples and consistency and report code checks omitted.
+
+Use a separate AI review when justified for substantial changes. Distinguish
+self-review, AI review, independent external review and owner acceptance.
+The owner retains final acceptance and risk decisions.
+
+Report each applicable claim separately with evidence.
+
+| Claim | Evidence |
+|---|---|
+| Implemented | Approved code, tests and documentation satisfy the task |
+| Integration validated | Recorded representative integration behavior |
+| Methodologically verified | Independent support for the measurement or assessment semantics |
+| Operationally qualified | Verified controls for a specified environment and authority level |
 
 ## Engineering principles (full list)
 

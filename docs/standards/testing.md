@@ -1,5 +1,7 @@
 # Testing Standards
 
+> **Audience:** Implementers and AI agents only.
+
 Every implementation task must include tests — see the
 [Definition of Done](ai_agent_rules.md#definition-of-done).
 
@@ -9,40 +11,46 @@ Cover: metric formulas, evaluator behavior, value objects, quality-gate
 rules, regression detection, cost calculations. These must run without any
 external API or database.
 
-Representative examples (naming pattern to follow):
-```
-test_recall_returns_one_when_all_relevant_docs_found
-test_recall_returns_zero_when_none_found
-test_mrr_uses_first_relevant_rank
-test_structured_output_evaluator_rejects_missing_field
-test_quality_gate_blocks_large_regression
-```
+## Evaluation methodology
+
+Establish expected results independently of the code under test. Use hand
+calculations, boundary cases and controlled degradations. For example, with
+gold IDs A and B and retrieved IDs C, A, A, Recall@3 is 1/2 and reciprocal
+rank is 1/2. Check duplicate handling, empty populations, units, direction,
+denominators, applicability and exclusions. Use property tests where invariants
+justify them. Verify the [target decision table](../context/evaluation-integrity.md#assess-technical-eligibility)
+as those guarantees are implemented, including simultaneous violations and gaps.
+Keep synthetic verification separate from real experimental evidence.
 
 ## Integration tests
 
-Cover: PostgreSQL repositories, API endpoints, evaluation-run persistence,
-baseline promotion, candidate comparison. Use a disposable test database —
-never point integration tests at a shared/dev database.
+Exercise affected PostgreSQL repositories, application orchestration, adapters,
+API and CLI contracts, including failures and security boundaries. Require a
+deterministic end-to-end check of critical evaluation workflows. Add regression
+tests for corrected defects. For schema changes verify Alembic initialization
+from empty and applicable upgrades. The [fixture](../../tests/integration/conftest.py)
+creates ORM tables directly, so a passing fixture run cannot verify migrations.
+
+Verify the actual server and database before setting
+`TEST_DATABASE_URL`. Use only a separate disposable `postgresql+asyncpg`
+database whose name ends in `_test`. The fixture verifies the parsed name
+and server database, creates a unique schema per test and rolls back the
+transaction on connection close. The test role needs schema creation rights.
+CI separately runs `alembic upgrade head` and `alembic check` on its fresh service.
+Never rely on that guard to protect development, shared or production data.
 
 ## LLM judge tests
 
-Mock provider responses for standard unit tests — real provider calls must
-never be required for normal CI. Optional live tests may be marked
-`@pytest.mark.live` and excluded from the default run.
+Mock providers in ordinary CI. Obtain explicit authorization for live
+validation and record it separately. Use reference cases and human comparison
+to calibrate semantic judgments. Successful transport and schema validation
+alone cannot demonstrate judge reliability.
 
 ## Non-functional requirements
 
-**Reproducibility** — every run records: `dataset_version`, `git_commit`,
-`model`, `model_parameters`, `prompt_version`, `evaluator_versions`,
-`judge_configuration`, `timestamp`.
-
-**Idempotency** — avoid duplicate official runs from repeated requests;
-support idempotency keys where appropriate.
-
-**Observability** — every evaluation run emits structured logs including
-`run_id`, `project_id`, `dataset_id`, `experiment_id`, `test_case_id`,
-`evaluator`, `duration_ms`, `status`.
-
-**Security** — never persist API keys; use environment variables or a
-secret-manager-compatible settings source. Sanitize logs to reduce
-accidental prompt or credential leakage.
+Check affected [evidence guarantees](../context/evaluation-integrity.md),
+[execution limits and duplicate handling](../context/operations.md#execution-and-cost-targets)
+and [security boundaries](../context/security.md). Include redaction of sensitive
+data from logs and errors. Add performance tests for demonstrated constraints.
+Use line and branch coverage where practical to locate gaps. No global coverage
+threshold replaces explicit verification of critical behavior.

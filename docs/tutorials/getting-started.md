@@ -1,38 +1,29 @@
 # Getting Started
 
-Take the project from zero to a running API and database in under 10 minutes.
+Start the API and database on an isolated development machine.
 
 ## Prerequisites
 
-- Docker or Podman with Compose (`docker compose` or `podman compose`)
-- Python 3.12+ and [`uv`](https://docs.astral.sh/uv/) (for local dev without Docker)
-- Git
+- Fedora with Podman and a Compose provider
+- Python 3.12, [uv](https://docs.astral.sh/uv/), Git and curl
 
-## 1. Clone the repository
+## 1. Prepare the checkout
+
+Open the repository root and verify that Podman and its Compose provider
+are available.
 
 ```bash
-git clone <repository-url>
-cd llm-observability
+podman info
+podman compose version
 ```
 
 ## 2. Configure environment
 
-Copy the example environment file:
-
-```bash
-cp .env.example .env
-```
-
-The fake development defaults work locally. Use different credentials for
-any non-local environment.
+Run the first two [setup commands](../../README.md#getting-started) to create
+`.env` if absent and sync the locked dependencies. Verify the target local
+database before continuing. Keep credentials out of Git.
 
 ## 3. Start services
-
-```bash
-docker compose up --build
-```
-
-On systems using Podman:
 
 ```bash
 podman compose up --build
@@ -48,36 +39,27 @@ peers on the same network segment may reach localhost publications. See the
 
 Wait until the API and PostgreSQL containers report healthy.
 
-## 4. Verify the health endpoint
+## 4. Initialize and verify
 
-In a second terminal:
+In a second terminal at the repository root, apply migrations to the
+local development database. Check process health and a database-backed route.
 
 ```bash
-curl localhost:8000/health
+uv run --locked alembic upgrade head
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/projects
+uv run --locked llmeval --help
 ```
 
-Expected: HTTP 200 with this payload:
-
-```json
-{"status":"ok"}
-```
+Health returns `{"status":"ok"}` even if the schema is missing. A fresh
+projects list returns `[]`. See [runtime configuration](../context/operations.md#configuration-and-persistence)
+before configuring a runner.
 
 ## 5. Run tests and checks (local dev)
 
-Install the locked dependencies and run the checks:
-
-```bash
-uv sync --locked
-uv run pytest
-uv run ruff check .
-uv run mypy src
-```
-
-With PostgreSQL running, apply database migrations:
-
-```bash
-uv run alembic upgrade head
-```
+Run the [development checks](../../README.md#development-checks). The
+integration fixture creates a temporary test schema. Enable database tests only with a
+[separate disposable database](../standards/testing.md#integration-tests).
 
 ## What you have now
 

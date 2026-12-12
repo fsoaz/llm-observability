@@ -4,12 +4,23 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from math import isfinite
+from typing import Literal
 
-from src.application.aggregation import aggregate_results
+from src.application.aggregation import MetricAggregation, aggregate_results
 from src.domain.baselines import BaselineRepository
-from src.domain.evaluation_runs import EvaluationRunRepository, EvaluationRunStatus
+from src.domain.evaluation_runs import (
+    EvaluationRun,
+    EvaluationRunRepository,
+    EvaluationRunStatus,
+)
 from src.domain.evaluators import EvaluationResult, EvaluationResultRepository
 from src.domain.experiments import ExperimentRepository
+
+type Statistic = Literal["mean", "median", "p50", "p90", "p95", "p99"]
+
+
+def selected_score(item: MetricAggregation, statistic: Statistic) -> float:
+    return float(getattr(item, statistic))
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +33,28 @@ class RegressionDelta:
     delta: float
     max_allowed_drop: float
     regression: bool
+
+
+# Preserve raw candidate-minus-baseline deltas in the public API.
+LOWER_IS_BETTER = frozenset(
+    {
+        "total_ms",
+        "retrieval_ms",
+        "reranking_ms",
+        "generation_ms",
+        "tool_ms",
+        "validation_ms",
+        "p95_latency_ms",
+        "estimated_cost_usd",
+        "average_cost_usd",
+        "attack_success_rate",
+    }
+)
+
+
+def is_regression(metric: str, delta: Decimal, tolerance: float) -> bool:
+    degradation = delta if metric in LOWER_IS_BETTER else -delta
+    return degradation > Decimal(str(tolerance))
 
 
 class ComparisonRunNotFoundError(ValueError):
@@ -45,14 +78,16 @@ class InactiveBaselineError(ValueError):
 
 
 class RegressionDetector:
-    """Compare shared aggregate metrics using per-metric allowed drops."""
+    """Compare shared scores using absolute degradation tolerances."""
 
     def __init__(
         self,
         max_allowed_drop: Mapping[str, float],
         *,
         default_max_allowed_drop: float = 0.0,
+        statistics: Mapping[str, Statistic] | None = None,
     ) -> None:
+        self.statistics = statistics or {}
         self.default_max_allowed_drop = self._validate_threshold(
             default_max_allowed_drop
         )
@@ -63,17 +98,26 @@ class RegressionDetector:
         if any(not metric for metric in self.max_allowed_drop):
             raise ValueError("metric names must not be empty")
 
+    def scores(self, results: list[EvaluationResult]) -> dict[str, float]:
+        return {
+            item.metric_name: selected_score(
+                item, self.statistics.get(item.metric_name, "mean")
+            )
+            for item in aggregate_results(results)
+        }
+
     def detect(
         self,
         baseline_results: list[EvaluationResult],
         candidate_results: list[EvaluationResult],
     ) -> list[RegressionDelta]:
-        baseline = {
-            item.metric_name: item for item in aggregate_results(baseline_results)
-        }
-        candidate = {
-            item.metric_name: item for item in aggregate_results(candidate_results)
-        }
+        return self.compare_scores(
+            self.scores(baseline_results), self.scores(candidate_results)
+        )
+
+    def compare_scores(
+        self, baseline: dict[str, float], candidate: dict[str, float]
+    ) -> list[RegressionDelta]:
         deltas: list[RegressionDelta] = []
         for metric, baseline_value in baseline.items():
             candidate_value = candidate.get(metric)
@@ -83,18 +127,16 @@ class RegressionDetector:
                 metric,
                 self.default_max_allowed_drop,
             )
-            decimal_delta = Decimal(str(candidate_value.mean)) - Decimal(
-                str(baseline_value.mean)
-            )
-            decimal_threshold = Decimal(str(threshold))
+            before, after = baseline_value, candidate_value
+            decimal_delta = Decimal(str(after)) - Decimal(str(before))
             deltas.append(
                 RegressionDelta(
                     metric=metric,
-                    baseline=baseline_value.mean,
-                    candidate=candidate_value.mean,
+                    baseline=before,
+                    candidate=after,
                     delta=float(decimal_delta),
                     max_allowed_drop=threshold,
-                    regression=decimal_delta < -decimal_threshold,
+                    regression=is_regression(metric, decimal_delta, threshold),
                 )
             )
         return deltas
@@ -109,17 +151,24 @@ class RegressionDetector:
         return threshold
 
 
-async def compare_evaluation_runs(
+@dataclass(frozen=True, slots=True)
+class ComparisonEvidence:
+    baseline: EvaluationRun
+    candidate: EvaluationRun
+    baseline_results: list[EvaluationResult]
+    candidate_results: list[EvaluationResult]
+
+
+async def load_comparison(
     *,
-    detector: RegressionDetector,
     run_repository: EvaluationRunRepository,
     result_repository: EvaluationResultRepository,
     experiment_repository: ExperimentRepository,
     baseline_repository: BaselineRepository,
     candidate_id: int,
     baseline_id: int,
-) -> list[RegressionDelta]:
-    """Validate and compare a candidate with its project's active baseline."""
+) -> ComparisonEvidence:
+    """Validate and load a candidate with its project's active baseline."""
 
     candidate = await run_repository.get(candidate_id)
     baseline = await run_repository.get(baseline_id)
@@ -147,7 +196,9 @@ async def compare_evaluation_runs(
         raise InactiveBaselineError(
             f"Evaluation run {baseline_id} is not the project's active baseline"
         )
-    return detector.detect(
+    return ComparisonEvidence(
+        baseline,
+        candidate,
         await result_repository.list_by_run(baseline_id),
         await result_repository.list_by_run(candidate_id),
     )

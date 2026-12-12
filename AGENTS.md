@@ -18,6 +18,9 @@ model-agnostic LLM evaluation platform, exposed through FastAPI and the
   behavior; avoid speculative abstractions, placeholder scaffolding,
   unnecessary dependencies and unrelated refactoring.
 - Never claim success, test results or experiment outcomes without evidence.
+- Work within the owner-approved scope. Follow the [authorization and review
+  rules](docs/standards/ai_agent_rules.md#scope-and-authority) for scope changes,
+  consequential operations and Git. Keep one active implementation task.
 
 ## Before editing
 
@@ -26,7 +29,8 @@ model-agnostic LLM evaluation platform, exposed through FastAPI and the
 2. Read [current task](docs/execution/current_task.md),
    [agent working rules](docs/standards/ai_agent_rules.md),
    [product principles](docs/context/product.md#engineering-principles) and
-   [architecture](docs/context/architecture.md).
+   [current architecture](docs/ARCHITECTURE.md). Check [business rules](docs/PRODUCT.md)
+   and [known risks](docs/TECHNICAL_DEBT.md) relevant to the work.
 3. For implementation tasks, read the relevant [task specification](docs/tasks/)
    and acceptance criteria. Work on one task at a time. If the request differs
    from the active task, keep its scope explicit; do not silently resume,
@@ -67,12 +71,17 @@ prerequisites and blockers. Do not manufacture evidence to unblock work.
   changes and verify migration compatibility on disposable databases.
 - Use explicit dependency injection. Do not introduce a plugin registry,
   distributed task queue or frontend merely in anticipation of future work.
-  Refer to the roadmap before expanding scope.
+  Consult the [roadmap](docs/ROADMAP.md) and obtain owner approval before
+  expanding scope.
 - Use four-space indentation, snake_case modules/functions, PascalCase
   classes and typed functions in `src/`. Ruff and strict mypy settings in
   `pyproject.toml` are authoritative (Python 3.12, 88-character lines).
 
 ## Evaluation integrity
+
+Use the [target integrity requirements](docs/context/evaluation-integrity.md)
+and [security boundaries](docs/context/security.md) to identify gaps. They
+do not change current public contracts or authorize implementation.
 
 Read the relevant [evaluator contract](docs/reference/evaluator-contract.md),
 [metrics](docs/reference/metrics.md), [domain model](docs/reference/domain-model.md)
@@ -104,11 +113,11 @@ Use Python 3.12 to match CI and the locked uv environment.
 uv sync --locked
 ```
 
-For local API development, copy `.env.example` to `.env` if it does not
-already exist, configure local values, and run:
+For isolated local API development on Fedora with Podman and Compose,
+copy `.env.example` to `.env` only if absent. Configure local values and run
 
 ```bash
-docker compose up --build
+podman compose up --build
 ```
 
 In another terminal:
@@ -131,7 +140,8 @@ uv run --locked pytest -ra
 ```
 
 The canonical CI configuration is [.github/workflows/ci.yml](.github/workflows/ci.yml).
-It uses PostgreSQL 17 for integration tests.
+It also checks migrations on PostgreSQL 17, reports branch coverage, builds
+distributions and the image, and audits the lockfile.
 
 - Use `test_*.py` files and `test_*` functions. Put use-case tests in
   `tests/unit/`, metrics in `tests/evaluators/`, dataset checks in
@@ -141,7 +151,7 @@ It uses PostgreSQL 17 for integration tests.
   and regressions, not just successful execution.
 - For full database coverage, set `TEST_DATABASE_URL` to a disposable
   PostgreSQL database using `postgresql+asyncpg` whose name ends in
-  `_test`. The fixture drops and recreates tables; never use a shared,
+  `_test`. The fixture rolls back a unique schema per test. Never use a shared,
   development or production database. Database-dependent tests skip if
   the variable is unset.
 - Investigate failures rather than weakening assertions, disabling checks

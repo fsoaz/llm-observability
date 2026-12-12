@@ -2,18 +2,18 @@
 
 Common failures when setting up the local development environment.
 
-> **Note:** Commands and fixes below match the Task 001 spec.
+Review logs locally and remove sensitive information before sharing.
 
-## Docker Compose fails to start
+## Compose fails to start
 
-**Symptoms:** `docker compose up` exits immediately or containers restart
+**Symptoms:** `podman compose up` exits immediately or containers restart
 in a loop.
 
 **Checks:**
 
-1. Confirm Docker/Podman is running:
+1. Confirm Podman is running:
    ```bash
-   docker info
+   podman info
    ```
 2. Check for port conflicts on 8000 (API) and 5432 (PostgreSQL):
    ```bash
@@ -21,8 +21,8 @@ in a loop.
    ```
 3. Inspect container logs:
    ```bash
-   docker compose logs api
-   docker compose logs postgres
+   podman compose logs api
+   podman compose logs postgres
    ```
 
 **Fix:** Stop conflicting services or change the published ports in
@@ -36,19 +36,19 @@ in a loop.
 
 1. Confirm the API container is running:
    ```bash
-   docker compose ps
+   podman compose ps
    ```
 2. Wait for the healthcheck to pass — the API may still be starting.
-3. Verify you are hitting the correct host/port from `.env`.
+3. Verify you are hitting the correct published host and port in `docker-compose.yml`.
 
 **Fix:** Rebuild if the image is stale:
 ```bash
-docker compose up --build
+podman compose up --build
 ```
 
 ## Alembic migration fails
 
-**Symptoms:** `uv run alembic upgrade head` errors with a database
+**Symptoms:** `uv run --locked alembic upgrade head` errors with a database
 connection or revision failure.
 
 **Checks:**
@@ -57,19 +57,12 @@ connection or revision failure.
 2. Ensure the database container is healthy before running migrations.
 3. Check for a partial migration state:
    ```bash
-   uv run alembic current
+   uv run --locked alembic current
    ```
 
-**Fix:** For a clean local dev database, reset the Postgres volume and
-re-run:
-```bash
-docker compose down -v
-docker compose up --build
-uv run alembic upgrade head
-```
-
-> **Warning:** `docker compose down -v` deletes local database data. Use
-> only in development.
+Check the target and failing revision before taking corrective action.
+Removing volumes destroys data. Only recreate an explicitly authorized,
+verified disposable environment. Preserve designated evidence first.
 
 ## Related
 

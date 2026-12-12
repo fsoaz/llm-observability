@@ -33,10 +33,12 @@ POST /api/v1/chat/completions
 GET  /api/v1/queries/{query_id}
 ```
 
-Configure a real OIDC bearer token for shared or production environments:
+Configure the API process itself. The [Compose service](../context/operations.md#configuration-and-persistence)
+does not forward these settings. Use an approved destination and protected
+transport for bearer credentials. The following values illustrate the settings.
 
 ```env
-ENTERPRISE_RAG_BASE_URL=http://enterprise-rag-api:8000
+ENTERPRISE_RAG_BASE_URL=https://enterprise-rag.example.com
 ENTERPRISE_RAG_BEARER_TOKEN=<runtime-secret>
 ENTERPRISE_RAG_STRATEGY=hybrid_rrf
 ENTERPRISE_RAG_TIMEOUT_SECONDS=60
@@ -53,6 +55,12 @@ ENTERPRISE_RAG_DEV_USER=acme-member
 Never configure both authentication modes. The dev-user header is trusted by
 the upstream application without verification and must not be used outside a
 local machine.
+
+The adapter uses one configured principal and strategy across cases. It
+does not apply `acting_user` or `as_of` from case metadata. Registration of an
+experiment alone does not switch strategies. Verify effective configuration
+and [principal evidence](../context/security.md#integrations-and-data) before
+drawing conclusions from permission or historical cases.
 
 With these settings, the evaluation API lazily installs the adapter and a
 default retrieval suite. For custom schemas, cost pricing, cutoffs, or latency
@@ -86,7 +94,7 @@ dataset ID. Import all cases through the existing transactional endpoint:
 
 ```bash
 export LLMEVAL_API_URL=http://localhost:8000
-export LLMEVAL_DATASET_ID=<returned-dataset-id>
+export LLMEVAL_DATASET_ID=1  # Replace 1 with your dataset ID
 jq '{cases: .cases}' datasets/enterprise-rag-regression-v1.json \
   | curl --fail-with-body \
       -H 'Content-Type: application/json' \

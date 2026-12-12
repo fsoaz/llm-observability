@@ -8,6 +8,10 @@ import a dataset, create an experiment, and fetch results.
 > `ApplicationRunner` and evaluator suite. Without a runner or evaluator suite,
 > run creation returns `503` before writing data.
 
+The default Compose service does not pass through the integration settings.
+Review the [integration guide](../how-to/integrate-an-application.md) first.
+A live consumer may call paid providers even with deterministic evaluators.
+
 ## What you will do
 
 1. Create a project
@@ -54,7 +58,7 @@ cost, retrieval, and validity scores remain independently explainable.
 ## Prerequisites
 
 - Completed [`getting-started.md`](getting-started.md)
-- API running locally (`docker compose up`)
+- API running locally (`podman compose up`)
 - Milestone 2 evaluators implemented (Recall@K, MRR, NDCG, structured output,
   latency, cost)
 

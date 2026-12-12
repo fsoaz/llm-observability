@@ -110,3 +110,12 @@ def test_configuration_or_client_failure_returns_two(tmp_path: object) -> None:
     client = StubClient(error=ValueError("bad configuration"))
 
     assert run_cli(["gate", "9", "--policy", str(policy)], client=client) == 2
+
+
+def test_malformed_yaml_is_a_sanitized_configuration_error(tmp_path, capsys) -> None:
+    policy = tmp_path / "bad.yaml"
+    policy.write_text("required: [private-data", encoding="utf-8")
+    client = StubClient()
+    assert run_cli(["gate", "9", "--policy", str(policy)], client=client) == 2
+    assert client.calls == []
+    assert capsys.readouterr().err == "llmeval: invalid YAML or JSON policy\n"

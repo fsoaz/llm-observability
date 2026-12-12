@@ -5,7 +5,7 @@ Project-wide conventions. Detailed reference material lives under
 
 ## Metrics
 
-Every evaluator returns one or more named metrics with a score and a
+Every evaluator returns one named metric per invocation with a score and a
 `passed` flag — never a single collapsed aggregate (Principle 6).
 
 **Source of truth:** [`../reference/metrics.md`](../reference/metrics.md)
@@ -14,7 +14,7 @@ Every evaluator returns one or more named metrics with a score and a
 
 Every model-based evaluator result must record judge metadata. See
 [`../reference/metrics.md`](../reference/metrics.md#judge-configuration)
-and [`../reference/evaluator-contract.md`](../reference/evaluator-contract.md#model-based-evaluators).
+and [`../reference/evaluator-contract.md`](../reference/evaluator-contract.md#model-based).
 
 ## Regression and quality gates
 

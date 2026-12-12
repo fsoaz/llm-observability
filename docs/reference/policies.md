@@ -18,58 +18,73 @@ pass/fail boolean.
 }
 ```
 
-Task 024 aggregates each run independently by exact metric name and compares
-only metrics present in both runs. A regression policy defines
-`max_allowed_drop` per metric; omitted metrics default to zero allowed drop. A
-drop strictly beyond the threshold marks `regression: true`. Equality is
-allowed: `delta == -max_allowed_drop` is not a regression. Decimal comparison
-of string-normalized aggregates prevents a mathematical boundary such as
-`0.90 - 0.92 == -0.02` from becoming a false regression through binary
-floating-point noise. Always return the full structured comparison.
+The comparison endpoint uses means for shared metric names. Delta is always
+candidate minus baseline. The legacy field `max_allowed_drop` is an absolute
+degradation tolerance in the metric's own units. Equality is allowed.
+
+Increases are worse for `total_ms`, `retrieval_ms`, `reranking_ms`,
+`generation_ms`, `tool_ms`, `validation_ms`, `p95_latency_ms`,
+`estimated_cost_usd`, `average_cost_usd` and `attack_success_rate`. For all
+other names decreases are worse. Review [direction](../../src/application/regression_detector.py)
+before adding metrics. The comparison endpoint is exploratory and does not
+perform the gate's coverage checks.
 
 ## Quality gate policy format
 
-Declarative YAML/JSON policy, e.g.:
-
 ```yaml
+statistics:
+  total_ms: p95
 required:
   recall_at_5: { min: 0.90 }
-  faithfulness: { min: 0.93 }
-  answer_relevance: { min: 0.90 }
-  structured_output_validity: { min: 0.995 }
 limits:
-  p95_latency_ms: { max: 1800 }
-  average_cost_usd: { max: 0.015 }
+  total_ms: { max: 1800 }
 regression:
-  max_metric_drop: 0.02
+  thresholds:
+    total_ms: 200
+    recall_at_5: 0.02
 ```
 
-Gate evaluation returns `PASS`/`FAIL` plus structured violations, e.g.:
+This policy requires p95 latency at most 1,800 ms and allows a p95 increase
+of up to 200 ms. Mean recall must reach 0.90 and may drop by at most 0.02.
+Both bounds are inclusive. `statistics` selects `mean` (default), `median`,
+`p50`, `p90`, `p95` or `p99` per metric for both runs and absolute checks.
+Use the emitted metric name. Selecting p95 does not create `p95_latency_ms`.
+
+Every named regression threshold requires a compatible comparison. **Other
+shared metrics are still checked**, with zero tolerance by default. The
+legacy `regression.max_metric_drop` supplies a fallback for these metrics
+and requires at least one comparison when set. Prefer explicit tolerances
+when units differ.
+
+`POST /evaluation-runs/{run_id}/gate` requires a completed candidate and a
+comparable active project baseline. For example, p95 of 2,010 ms with no
+other violations returns HTTP 200 with this default response.
 
 ```json
 {
   "passed": false,
   "violations": [
-    { "metric": "p95_latency_ms", "actual": 2010, "required": "<= 1800" }
+    {"metric": "total_ms", "actual": 2010, "required": "<= 1800", "category": "limit"}
   ]
 }
 ```
 
-Task 025 validates policies strictly and fails closed when a configured metric
-is missing. `required` rules fail below their inclusive minimum; `limits` fail
-above their inclusive maximum. Regression drops are Decimal-compared and an
-exact `-max_metric_drop` passes. `POST /evaluation-runs/{run_id}/gate` evaluates
-the candidate's aggregate means and promoted project baseline. It returns
-`200 OK` for both PASS and FAIL decisions; the structured `passed` field is the
-release decision.
+Append `?include_outcome=true` to get `outcome`. A measured violation yields
+`FAIL` even with other evidence gaps. Gaps alone yield `INCONCLUSIVE`.
+Only `PASS` sets `passed` to true. Missing values have `actual: null`.
+An empty policy is inconclusive. A statistic without candidate observations
+creates an evidence gap, including when its metric name is misspelled.
 
-> **Warning:** Security gates are independent. A security regression (rising
-> Attack Success Rate) must be able to fail the gate even if every other
-> quality metric improved — Principle 15 in
-> [`product.md`](../context/product.md#engineering-principles).
+## Current limitations
 
-Configure this independently as, for example,
-`limits.attack_success_rate.max: 0.0`.
+The gate expects one finite observation per case for each observed metric.
+It checks run counters, evaluation errors, duplicate cases and matching
+case IDs, evaluator names and versions for baseline metrics. A runner failure
+prevents use of that run's aggregates. Candidate-only metrics can be assessed
+against absolute bounds. The gate cannot detect an obligation absent from
+both runs and the policy, verify effective runtime configuration, or establish
+immutable suite identity. Decisions remain advisory and are not persisted.
+See [target assessment rules](../context/evaluation-integrity.md#assess-technical-eligibility).
 
 ## Related
 

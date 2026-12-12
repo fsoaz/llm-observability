@@ -9,6 +9,19 @@ tracker — see [`current_task.md`](current_task.md) for what's active and
 
 ---
 
+## 2026-12-12 — Baseline remediation
+
+Acceptance pending [B-01](review_notes.md#b-01). See the
+[engineering handoff](current_task.md#engineering-handoff).
+
+Updated `pyproject.toml`, `uv.lock`, `src/application/` regression detector, quality
+gate and `src/presentation/` API and CLI. Added tests under `tests/unit/`
+and isolated PostgreSQL fixtures and API checks under `tests/integration/`.
+Extended CI with migration checks, coverage, builds and dependency auditing.
+Updated the [policy reference](../reference/policies.md) and development
+guides. See [validation](test_evidence.md#baseline-remediation) and
+[review](review_notes.md#baseline-remediation). Task 019 remains pending.
+
 ## 2026-08-20 — Task 026: CLI
 
 Implemented the installed `llmeval` console entrypoint with `run`, `compare`,

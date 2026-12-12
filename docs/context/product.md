@@ -1,20 +1,18 @@
-# Product
+# Product principles and evaluation objectives
 
 ## What this is
 
-A reusable, model-agnostic **LLM Evaluation Platform**: a shared service for
-evaluating AI applications against versioned datasets, using pluggable
-evaluators, tracked experiments, regression analysis, and release-quality
-gates. The first real integration is an existing **Enterprise RAG**
-application.
+See [product scope, features and business rules](../PRODUCT.md).
 
-The platform is expected to evolve from an evaluation service into a
-reusable **AI quality, verification, and governance layer** — see
-[Long-term direction](#long-term-direction).
+Prioritize correctness and reliability, then reproducibility and traceability,
+regression detection, release evidence, governance, interoperability, usability
+and finally scaling with adoption. [Security and confidentiality](security.md)
+apply at every stage.
 
 ## Evaluation dimensions
 
-The platform must be able to evaluate, across any registered AI application:
+These product objectives include future capabilities. Select dimensions relevant
+to each application.
 
 | Dimension | What it answers |
 |---|---|
@@ -30,8 +28,8 @@ The platform must be able to evaluate, across any registered AI application:
 | Human acceptance rate | Would a human reviewer accept this output? |
 | Task success | Did the system accomplish the user's actual intent? |
 
-See [`architecture.md`](architecture.md) for how each dimension maps to
-evaluator categories, and [`../reference/metrics.md`](../reference/metrics.md)
+See the [evaluator contract](../reference/evaluator-contract.md) for available
+evaluators, and [`../reference/metrics.md`](../reference/metrics.md)
 for exact metric formulas.
 
 ## Engineering principles
@@ -45,7 +43,7 @@ working-process rules that enforce them):
 3. Separate deterministic, LLM-based, and human evaluations — never blend them.
 4. Treat datasets, prompts, evaluators, configurations, and baselines as
    versioned artifacts.
-5. Make every evaluation reproducible.
+5. State which [reproducibility guarantees](evaluation-integrity.md#preserve-what-supports-the-conclusion) the evidence supports.
 6. Never collapse results into a single aggregate score when individual
    dimensions matter — always expose per-metric detail.
 7. Prefer deterministic evaluation whenever possible; reach for an LLM judge
@@ -65,7 +63,7 @@ working-process rules that enforce them):
 
 ## Long-term direction
 
-```
+```text
 LLM Evaluation Platform
         |
         v
@@ -75,42 +73,33 @@ AI Verification Platform
 AI Release Governance
 ```
 
-Every AI release should eventually carry: git commit, application version,
-model, prompt version, dataset version, evaluator suite version, quality
-results, security results, cost benchmark, latency benchmark, and human
-approval — enough reproducible technical evidence to answer:
+Today engineers interpret advisory gate results. Future verification can
+enforce team-defined requirements in CI. Delegated governance should support
+auditable decisions and authorized exceptions while people retain accountability.
 
-> **"Why was this AI version approved for production?"**
+> Why was this version of an AI application considered acceptable for production?
 
 ## Portfolio demonstration scenario
 
-The README should eventually demonstrate a concrete research question and
-its evidence-backed answer, e.g.:
+The [recorded retrieval comparison](../execution/experiments/019-retrieval-phase.md)
+found no improvement on ten positive-context cases among 14 curated cases.
+Generation quality, latency and cost remain pending. The dense and hybrid
+strategies differ in multiple ways, so the comparison cannot isolate reranking.
 
-> **Research question:** Does reranking improve Enterprise RAG enough to
-> justify additional cost and latency?
+The agreed research direction is to compare complete operational configurations
+first, then isolate reranking with controlled retrieval inputs and a sufficiently
+large candidate pool. Report baseline, candidate and delta for Recall@5, MRR,
+NDCG@5, faithfulness, answer relevance, p50/p95 latency and average application
+cost. Include coverage, experimental controls, uncertainty and the reasons
+behind the assessment. Preserve a sanitized evidence package that supports
+the conclusions, even if no improvement is observed.
 
-```
-Metric                  Baseline    Candidate    Change
+Use this report structure for each measurement. Populate it only with
+supported observations and identify missing evidence explicitly.
 
-Recall@5                84.0%       91.0%        +7.0%
-MRR                     0.77        0.86         +0.09
-NDCG@5                  0.81        0.89         +0.08
-Faithfulness            91.0%       94.0%        +3.0%
-Answer relevance        89.0%       92.0%        +3.0%
-P95 latency             1.20s       1.60s        +33%
-Cost/request             $0.008      $0.010       +25%
-```
+| Metric and statistic | Population and coverage | Baseline | Candidate | Delta | Policy criterion | Assessment and limitations |
+|---|---|---|---|---|---|---|
+| Recall@5 | 10 positive cases | 0.900 | 0.900 | 0.000 | No recorded gate | Retrieval only, no observed gain |
 
-With an engineering conclusion such as:
-
-> Candidate improves retrieval and answer quality materially, but increases
-> latency and cost.
->
-> **QUALITY GATE: PASS**
->
-> Warning: P95 latency is approaching the configured 1.8s limit.
-
-See [`roadmap.md`](roadmap.md) for the actual milestone plan that gets us
-there, and [`../tasks/019-first-retrieval-experiment.md`](../tasks/019-first-retrieval-experiment.md)
-for the specific experiment that produces this comparison.
+See the [roadmap](../ROADMAP.md) for how this relates to the recorded
+[Task 019 specification](../tasks/019-first-retrieval-experiment.md).

@@ -39,10 +39,10 @@ See [`domain-model.md`](domain-model.md#evaluationcase) for the
 
 ### Deterministic
 
-Preferred wherever possible (Principle 7):
-
-RetrievalRecall, PrecisionAtK, MRR, NDCG, JsonSchema, ToolName,
-ToolArgument, Latency, Cost.
+Prefer deterministic measurements where sufficient. The implementations
+below return one metric per invocation. The engine runs the configured list
+for every successful application execution. It has no explicit applicability
+status. A per-case `passed` flag describes the evaluator's criterion.
 
 `RetrievalRecallEvaluator` is implemented with name `retrieval_recall` and
 version `1.0.0`. It supports K values 1, 3, 5, and 10, emits
@@ -86,7 +86,7 @@ details for comparison but does not override reproducible configured pricing.
 
 ### Model-based
 
-LLM judge required: Faithfulness, AnswerRelevance, SemanticCorrectness.
+The two implemented judge evaluators are faithfulness and answer relevance.
 
 Every model-based evaluator must record:
 

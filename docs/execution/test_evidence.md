@@ -37,6 +37,42 @@ $ uv run mypy src
 | `uv run --offline --locked pytest -q -ra` with `TEST_DATABASE_URL` | `207 passed in 32.48s`, including all database tests |
 | `actionlint .github/workflows/ci.yml` | Exit 0 |
 
+## Baseline remediation
+
+2026-12-12, working tree based on `a617092`, Python 3.12, temporary locked
+environment. [Original results](../TECHNICAL_BASELINE.md) preserved.
+New `uv.lock` SHA-256
+`ff67254cfa10aed815df3f11defd8b91d684867870e58a02b26d5d2b6df2bb5e`.
+
+- `uv pip check` passed. `uv audit --locked --python-version 3.12` reported
+  zero known vulnerabilities across 42 packages, down from three findings.
+- Locked Ruff formatting (115 files), lint and strict mypy (67 files) passed.
+- On fresh memory-backed PostgreSQL 17, `alembic upgrade head` reached
+  `0008_create_baselines` and `alembic check` found no pending operations.
+- `uv run --locked coverage run --branch --source=src -m pytest -ra --tb=short`
+  passed all 231 tests, none skipped. AnyIO emitted one pytest 10 deprecation
+  warning for `CallSpec2`. `coverage report` gave 88% combined coverage.
+  No test schemas or rows in `public.projects` remained after the suite.
+- `uv build` produced the 0.1.0 sdist and wheel. Podman built untagged image
+  `372113b8f395` using only Dockerfile inputs. No remote CI, live provider,
+  cloud deployment or existing database was used for this verification.
+
+### Final validation
+
+2026-12-12 · Same working tree base and lock hash. Ruff, mypy, Alembic,
+Python builds, Podman build and locked audit passed again. Without PostgreSQL
+200 tests passed and 31 skipped. With disposable PostgreSQL 17 all 231 passed,
+88% combined coverage, one AnyIO warning. The baseline's 207 passes came
+from earlier remote CI. The changed workflow has only been checked locally.
+A targeted credential scan found no matches. No dedicated secret scanner ran.
+
+**Outside pytest**, two synthetic completed one-case runs with matching
+case and evaluator identity dropped from MRR 1.0 to 0.0. Passing
+`{"regression":{"thresholds":{"mrr":true}}}` through `QualityGatePolicy.model_validate`
+and `QualityGate.evaluate_runs` returned PASS, identical to numeric 1.
+Tolerance 0.02 returned FAIL. Expected rejection at policy parsing.
+[Finding B-01](review_notes.md#b-01) remains open.
+
 ## Task 026 — CLI
 Date: 2026-08-20
 

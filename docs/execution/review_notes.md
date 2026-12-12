@@ -23,6 +23,35 @@ Reviewer: <human or agent>
 - ...
 ```
 
+## Baseline remediation
+
+2026-12-12 · Implementation self-review
+
+Checked compatibility of the default Boolean response, CLI exits and signed
+deltas. Added explicit checks for an empty policy with worsening observations
+and a misspelled statistic target. Both are inconclusive. The HTTP test uses
+nine 100 ms samples and one 10,000 ms sample. The mean of 1,090 ms meets
+the 1,800 ms limit while interpolated p95 of 5,545 ms violates it.
+
+[Remaining risks](../TECHNICAL_DEBT.md) include missing runtime provenance
+and incomplete definition of measurement obligations. Owner acceptance and
+live evaluation remain separate from [local verification](test_evidence.md#baseline-remediation).
+
+### B-01
+
+**High · Open · Blocks remediation acceptance.** The new per-metric
+[threshold field](../../src/application/quality_gate.py) coerces Boolean
+`true` to `1.0`. See the [run-level reproduction](test_evidence.md#final-validation).
+Older numeric fields also use coercive parsing. Review them in the same fix.
+
+Proposed exit criteria after scope approval:
+
+- Reject both Booleans for thresholds, global tolerance, minima and maxima.
+  Preserve valid numeric zero, integer and fractional boundaries.
+- Add domain, HTTP (422) and CLI (exit 2 before HTTP) regression tests.
+- Repeat the PostgreSQL-backed suite, lint, types, builds and focused review.
+  Record results before seeking acceptance.
+
 ## Task 026 — CLI
 Reviewed: 2026-08-20
 Reviewer: Codex

@@ -8,12 +8,16 @@ The CLI calls the running API at `LLMEVAL_API_URL`, defaulting to
 
 ## Commands
 
+The examples assume `llmeval` is on your path. From a local checkout,
+prefix it with `uv run --locked`. Replace the example IDs with your own.
+Use only approved integrations and data. Live runs may incur charges.
+
 ### `llmeval run`
 
 Run an evaluation for a project, dataset, and experiment.
 
 ```bash
-llmeval run --project <project-id> --dataset <dataset-id> --experiment <experiment-id>
+llmeval run --project 1 --dataset 1 --experiment 1
 ```
 
 The CLI verifies the dataset and experiment belong to the supplied project,
@@ -25,7 +29,7 @@ terminal run JSON and exits 0.
 Compare a candidate run against a baseline.
 
 ```bash
-llmeval compare --candidate <run_id> --baseline <run_id>
+llmeval compare --candidate 52 --baseline 42
 ```
 
 Add repeated per-metric thresholds when needed:
@@ -41,7 +45,7 @@ llmeval compare --candidate 52 --baseline 42 \
 Evaluate a quality gate policy against a run.
 
 ```bash
-llmeval gate <run_id> [--policy quality-gate.yaml]
+llmeval gate 52 --policy quality-gate.yaml
 ```
 
 The default policy path is `quality-gate.yaml`. YAML and JSON use the strict
@@ -53,8 +57,12 @@ decision JSON is printed even when the gate fails.
 | Code | Meaning |
 |---|---|
 | `0` | `run`/`compare` succeeded, or quality gate passed |
-| `1` | Quality gate evaluated successfully and failed |
+| `1` | Quality gate returned FAIL or INCONCLUSIVE |
 | `2` | Malformed arguments, policy/configuration error, or API failure |
+
+Malformed YAML exits 2 before HTTP. Exit 1 covers both violations and
+insufficient evidence. Request [the explicit outcome](policies.md#quality-gate-policy-format)
+via HTTP to distinguish them. A successful `run` can still report application failures.
 
 ## Related
 

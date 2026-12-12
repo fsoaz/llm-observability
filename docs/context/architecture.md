@@ -1,81 +1,26 @@
-# Architecture
+# Architecture rationale and integration boundaries
 
 ## Stack
 
-**Backend:** Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic,
-PostgreSQL, asyncpg.
+See the [current architecture and execution path](../ARCHITECTURE.md)
+and [operating model](operations.md). Keep the single codebase while it
+meets measured workload and isolation requirements.
 
-**Async execution:** synchronous execution / FastAPI `BackgroundTasks`
-initially. A distributed task queue (Redis + ARQ/Dramatiq/Celery) is
-explicitly deferred — do not introduce one before it's needed.
-
-**AI integrations:** adapters for OpenAI, Anthropic, and Gemini behind a
-single `LLMJudgeProvider` interface. Only one provider needs a real
-implementation initially (see [`../tasks/020-llm-provider-abstraction.md`](../tasks/020-llm-provider-abstraction.md)).
-
-**Evaluation libraries:** Ragas is an optional adapter, never a core
-architectural dependency — native evaluators must always remain possible
-without it.
-
-**Observability:** Python logging, structured JSON logs, OpenTelemetry-ready
-interfaces (no vendor lock-in at the interface level).
-
-**Development:** Docker, Docker Compose, pytest, pytest-asyncio, Ruff, mypy,
-GitHub Actions (`.github/workflows/ci.yml` — formatting, linting, strict
-typing, and PostgreSQL 17 integration tests).
-
-**Frontend:** not required for the MVP. Next.js + TypeScript later, only
-after backend evaluation workflows are stable (Milestone 12).
+Domain rules stay independent of HTTP, persistence and providers. Application
+use cases depend on typed contracts. Presentation wires controlled implementations
+explicitly. OpenAI is the implemented judge behind `LLMJudgeProvider`. Additional
+providers, an independent Python distribution and dynamic plugins require
+demonstrated use cases. Keep consumer behavior in adapters.
 
 ## High-level architecture
 
-```
-AI Applications
-     |
-     v
-Evaluation API
-     |
-     +-----------------------------+
-     |                             |
-     v                             v
-Evaluation Engine             Dataset Service
-     |                             |
-     +-------------+---------------+
-                   |
-                   v
-              Evaluators
-                   |
-      +------------+------------+
-      |            |            |
-      v            v            v
-Deterministic   LLM Judge     Human
-Evaluators      Evaluators    Evaluation
-      |
-      v
-Evaluation Results
-      |
-      v
-Regression Analysis
-      |
-      v
-Quality Gates
-```
-
-**Downstream CI gate** (enabled by the Milestone 8 `llmeval` CLI):
-
-```
-GitHub Pull Request → LLM Eval CLI → Evaluation Platform
-                                            |
-                                Baseline vs Candidate
-                                    /            \
-                                 PASS           FAIL
-                                   |               |
-                                 Merge           Block
-```
+Keep the HTTP contract primary and the CLI a consumer. Keep each domain rule
+in one place. See [evaluation integrity](evaluation-integrity.md) for the
+target boundaries between execution, measurement, comparison and policy.
 
 ## Repository structure
 
-```
+```text
 .github/workflows/    CI validation workflow (ci.yml)
 datasets/             versioned evaluation datasets (enterprise-rag-regression-v1.json)
 src/
@@ -90,13 +35,8 @@ docs/                 Diátaxis documentation, task specs, execution logs
 pyproject.toml docker-compose.yml Dockerfile LICENSE README.md
 ```
 
-**Deliberate deviation from a literal upfront build-out:** these layered
-folders (`domain/`, `application/`, `infrastructure/`) were created
-incrementally, task by task, as real code needed them — not pre-scaffolded
-with empty placeholder files. See
-[`../standards/ai_agent_rules.md`](../standards/ai_agent_rules.md) ("no
-placeholder sprawl, no unused abstractions"). `Dockerfile` and
-`docker-compose.yml` live at the repo root.
+Introduce modules only as their responsibilities emerge. See the
+[working rules](../standards/ai_agent_rules.md#hard-constraints).
 
 ## Core domain model
 
@@ -115,11 +55,10 @@ what keeps the platform model- and application-agnostic.
 
 ## Evaluation engine
 
-Responsibilities: receive dataset + experiment configuration → execute or
-ingest application responses → build `EvaluationCase` objects → run selected
-evaluators → persist individual results → aggregate → mark the run
-completed or failed. The engine must not be tightly coupled to one AI
-application — see integration modes below.
+The API checks that experiment and dataset belong to the same project.
+The configured runner receives the case alone. Registering an experiment does
+not change the runner's model or strategy. The default runner and evaluator
+suite are shared across requests.
 
 Implemented in Task 014 for Pull mode. `ApplicationRunner.execute(test_case)`
 returns an application-agnostic `ApplicationExecution` containing generated,
@@ -130,17 +69,21 @@ then completes the run with application-execution success/failure counts.
 Evaluator exceptions are isolated and persisted as evaluator-specific failed
 results containing only the exception type; later evaluators and cases still
 run. Runner exceptions fail only their case and are returned in the engine
-report. Fatal orchestration or persistence failures transition the run itself
-to `failed` and propagate. Because response shaping is separate from execution,
-future Push mode can supply the same `ApplicationExecution` values without
-changing evaluator contracts.
+report. The HTTP response exposes the run counts. On fatal errors inside its
+execution loop the engine attempts to save a failed status and propagates the
+error. Persistence failure or interruption can leave an unfinished run.
 
 ## Application integration modes
 
-- **Pull mode** (implement first, for Enterprise RAG): the platform invokes
-  an `ApplicationRunner` adapter — `async def execute(test_case) -> ApplicationExecution`.
-- **Push mode** (future, for external applications): the application calls
-  `POST /evaluation-runs/{id}/cases` itself.
+Pull is implemented. The intended hybrid model lets an adapter request
+permitted parameters and observe externally controlled configuration.
+Prefer consumer-owned HTTP contracts tied to each execution. Operators
+configure [approved integrations](security.md#integrations-and-data).
+
+Future offline replay would evaluate preserved observations in a new linked
+record. Policy reassessment would reuse compatible measurements. Re-execution
+calls the application again. Defer Push ingestion until a consumer needs it,
+preserving who executed the application and what evidence was actually supplied.
 
 Task 017 implements Pull mode for Enterprise RAG over its real HTTP API. The
 adapter submits non-streaming chat requests, reads the authoritative persisted
@@ -149,6 +92,3 @@ latency, model/token/cached-token usage, reported cost, groundedness, and
 citation coverage into `ApplicationExecution`. Authentication is either a real
 Bearer token or the upstream application's explicit local-only `X-Dev-User`
 bypass; exactly one is required. No retrieval or generation logic is copied.
-
-The architecture must not prevent adding Push mode later even though Pull
-mode ships first.

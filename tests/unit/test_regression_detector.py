@@ -64,3 +64,18 @@ def test_compares_aggregate_means_and_uses_default_zero_threshold() -> None:
 def test_rejects_invalid_thresholds(threshold: float) -> None:
     with pytest.raises(ValueError, match="finite and non-negative"):
         RegressionDetector({"quality": threshold})
+
+
+@pytest.mark.parametrize(
+    "metric",
+    ["total_ms", "retrieval_ms", "estimated_cost_usd", "attack_success_rate"],
+)
+@pytest.mark.parametrize(
+    ("after", "regression"), [(0.10, False), (0.22, False), (0.23, True)]
+)
+def test_lower_is_better_preserves_signed_change(metric, after, regression) -> None:
+    delta = RegressionDetector({metric: 0.02}).detect(
+        [_result(metric, 0.2)], [_result(metric, after)]
+    )[0]
+    assert delta.delta == pytest.approx(after - 0.2)
+    assert delta.regression is regression

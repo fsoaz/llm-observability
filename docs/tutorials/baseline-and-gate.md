@@ -13,7 +13,7 @@ portfolio baseline.
 2. Promote it as the project baseline
 3. Run a candidate experiment against the same dataset
 4. Compare candidate vs. baseline
-5. Evaluate a quality gate policy and interpret PASS/FAIL
+5. Evaluate a quality gate policy and interpret PASS, FAIL or INCONCLUSIVE
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ portfolio baseline.
 
 ## Promote and evaluate
 
-Promote a completed run:
+Use a test project because promotion replaces its current baseline. Promote a completed run.
 
 ```bash
 curl --fail-with-body -H 'Content-Type: application/json' \
@@ -30,7 +30,10 @@ curl --fail-with-body -H 'Content-Type: application/json' \
   http://localhost:8000/projects/1/baseline
 ```
 
-Compare a completed candidate and evaluate a policy:
+Save
+the [example policy](../reference/policies.md#quality-gate-policy-format)
+in equivalent JSON as `quality-gate.json`. Compare the candidate and evaluate
+the policy on compatible test runs.
 
 ```bash
 curl --fail-with-body \
@@ -38,11 +41,11 @@ curl --fail-with-body \
 
 curl --fail-with-body -H 'Content-Type: application/json' \
   --data-binary @quality-gate.json \
-  http://localhost:8000/evaluation-runs/52/gate
+  "http://localhost:8000/evaluation-runs/52/gate?include_outcome=true"
 ```
 
-Read `passed` and every violation. HTTP success does not mean the release gate
-passed.
+Read `passed` and every violation. Review [current limitations](../reference/policies.md#current-limitations)
+before interpreting these advisory results.
 
 ## Related
 

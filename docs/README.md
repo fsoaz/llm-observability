@@ -7,8 +7,10 @@ GitHub-native Markdown docs for the LLM Evaluation Platform. Organized with
 
 | I want to… | Go to |
 |---|---|
-| Understand what this project is | [`context/product.md`](context/product.md) |
-| See the milestone plan | [`context/roadmap.md`](context/roadmap.md) |
+| Understand features and business rules | [Product](PRODUCT.md) |
+| Trace requests through the code | [Architecture](ARCHITECTURE.md) |
+| See priorities and open decisions | [Roadmap](ROADMAP.md) |
+| Review implementation risks | [Technical debt](TECHNICAL_DEBT.md) |
 | Run the project locally | [`tutorials/getting-started.md`](tutorials/getting-started.md) |
 | Look up a term | [`reference/glossary.md`](reference/glossary.md) |
 | Know what's being built now | [`execution/current_task.md`](execution/current_task.md) |
@@ -57,7 +59,10 @@ Conceptual docs — why things work this way.
 |---|---|
 | [`context/product.md`](context/product.md) | Vision, principles, demo scenario |
 | [`context/architecture.md`](context/architecture.md) | Stack, diagrams, integration modes |
-| [`context/roadmap.md`](context/roadmap.md) | Milestones and acceptance criteria |
+| [Evaluation integrity](context/evaluation-integrity.md) | Target evidence, comparison and assessment requirements |
+| [Security](context/security.md) | Trust boundaries and data handling |
+| [Operations](context/operations.md) | Development, hosting and execution constraints |
+| [`context/roadmap.md`](context/roadmap.md) | Recorded milestones and original acceptance criteria |
 
 ## For implementers
 

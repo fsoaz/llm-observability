@@ -1,5 +1,7 @@
 # Documentation Standards
 
+> **Audience:** Implementers and AI agents only.
+
 Rules for writing and maintaining documentation on this project. Follow
 [Diátaxis](https://diataxis.fr/) — four quadrants, four purposes.
 
@@ -29,12 +31,32 @@ Each topic has one authoritative file. Other docs **link**, never copy.
 | Domain entities | [`reference/domain-model.md`](../reference/domain-model.md) |
 | Evaluator contract | [`reference/evaluator-contract.md`](../reference/evaluator-contract.md) |
 | Gate/regression policies | [`reference/policies.md`](../reference/policies.md) |
+| Intended evidence and decision guarantees | [Evaluation integrity](../context/evaluation-integrity.md) |
+| Operating prerequisites and data handling | [Security](../context/security.md) |
+| Runtime and deployment constraints | [Operations](../context/operations.md) |
+| Product scope and features | [Product](../PRODUCT.md) |
+| Current component boundaries and execution | [Architecture](../ARCHITECTURE.md) |
+| Planned outcomes and open decisions | [Roadmap](../ROADMAP.md) |
+| Verified implementation gaps and proposed fixes | [Technical debt](../TECHNICAL_DEBT.md) |
 | Engineering principles | [`context/product.md`](../context/product.md) |
 | Task scope | [`tasks/NNN-*.md`](../tasks/) |
 | Active work | [`execution/current_task.md`](../execution/current_task.md) |
 
 When a task spec needs a formula or route, link to the reference doc — do
 not duplicate inline.
+
+## Decisions and current behavior
+
+Describe implemented contracts in reference pages. Put agreed target behavior
+and known gaps in context. Preserve historical records and link to current
+status. A discovery recommendation cannot change an approved task or roadmap.
+If sources conflict, verify code and tests and seek clarification where needed.
+
+For consequential architectural choices, use a short Architecture Decision
+Record (ADR) under `docs/decisions/` when there is a decision worth preserving.
+Record status, context, decision, alternatives, consequences and conditions
+for revisiting it. Link to the relevant canonical pages. Keep routine choices
+in their existing documentation. Distinguish proposals from accepted decisions.
 
 ## Writing rules
 

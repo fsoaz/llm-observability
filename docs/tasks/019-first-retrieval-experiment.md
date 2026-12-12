@@ -30,6 +30,13 @@ retrieval and answer quality enough to justify its added latency and cost?
 
 The real retrieval comparison is recorded in
 [`../execution/experiments/019-retrieval-phase.md`](../execution/experiments/019-retrieval-phase.md).
-The provider and evaluators now exist, but no live judge API credential is
-available. Resume this task when a key and pinned judge model can produce real
-numbers; mocked or local placeholder scores must not enter the comparison.
+Recall@5, MRR and NDCG@5 were each 0.900 in both configurations across
+10 positive cases out of 14. The harness compared `dense_only` with
+`hybrid_rerank` (pool cap 50, at most three accessible chunks). This cannot
+isolate reranking or demonstrate the specified 20-candidate comparison.
+
+Before resuming, reconcile the harness with the approved design or obtain
+owner approval for a revised comparison. Confirm effective configurations,
+principals, authorized data transmission, judge credentials, pinned model,
+budget and permission for paid calls. The full persisted live comparison
+remains outstanding. Keep synthetic checks out of the results.

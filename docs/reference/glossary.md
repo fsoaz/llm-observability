@@ -16,7 +16,7 @@ attempted attacks. `Injection Resistance = 1 − ASR`.
 
 ## B
 
-**Baseline** — The approved reference `EvaluationRun` for a project. One
+**Baseline** — The selected reference `EvaluationRun` for a project. One
 active baseline per project initially. Candidate runs compare against it.
 
 ## C
@@ -26,8 +26,8 @@ regressions or improvements before release.
 
 ## D
 
-**Dataset** — A versioned collection of test cases. Immutable once used in
-an official baseline run; changes bump the version.
+**Dataset** — A versioned collection of test cases. The API permits adding
+cases after promotion. See [Dataset](domain-model.md#dataset).
 
 **Deterministic evaluator** — Evaluator that computes metrics without LLM
 calls (e.g. Recall@K, MRR, latency). Preferred wherever possible.
@@ -64,8 +64,8 @@ semantic judgment (faithfulness, answer relevance).
 
 ## P
 
-**Project** — An AI application registered in the platform (e.g.
-`enterprise-rag`).
+**Project** — A logical boundary for evaluating an application or independently
+governed capability. A project ID does not establish access rights.
 
 **Pull mode** — The platform invokes the target application via an
 `ApplicationRunner` adapter. Implemented first.
@@ -81,7 +81,7 @@ Returns structured violations, not a bare boolean. See
 
 ## R
 
-**Regression** — A metric drop beyond the configured `max_allowed_drop`
+**Regression** — Degradation in the metric’s adverse direction beyond the configured `max_allowed_drop`
 threshold when comparing candidate vs. baseline.
 
 ## T

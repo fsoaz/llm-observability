@@ -1,7 +1,7 @@
 """Evaluation-run API endpoints."""
 
 from datetime import datetime
-from typing import Annotated, cast
+from typing import Annotated, Literal, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field, JsonValue, ValidationError
@@ -27,7 +27,7 @@ from src.application.regression_detector import (
     InactiveBaselineError,
     RegressionDelta,
     RegressionDetector,
-    compare_evaluation_runs,
+    load_comparison,
 )
 from src.application.run_evaluation import run_evaluation
 from src.config import get_settings
@@ -257,11 +257,15 @@ class GateViolationResponse(BaseModel):
 class QualityGateResponse(BaseModel):
     passed: bool
     violations: list[GateViolationResponse]
+    outcome: Literal["PASS", "FAIL", "INCONCLUSIVE"] | None = None
 
     @classmethod
-    def from_domain(cls, decision: QualityGateDecision) -> "QualityGateResponse":
+    def from_domain(
+        cls, decision: QualityGateDecision, *, include_outcome: bool
+    ) -> "QualityGateResponse":
         return cls(
             passed=decision.passed,
+            outcome=decision.outcome if include_outcome else None,
             violations=[
                 GateViolationResponse.from_domain(item) for item in decision.violations
             ],
@@ -356,8 +360,7 @@ async def compare_evaluation_runs_endpoint(
 ) -> list[RegressionDeltaResponse]:
     try:
         thresholds = _parse_thresholds(threshold or [])
-        deltas = await compare_evaluation_runs(
-            detector=RegressionDetector(thresholds),
+        evidence = await load_comparison(
             run_repository=SqlAlchemyEvaluationRunRepository(session),
             result_repository=SqlAlchemyEvaluationResultRepository(session),
             experiment_repository=SqlAlchemyExperimentRepository(session),
@@ -365,7 +368,10 @@ async def compare_evaluation_runs_endpoint(
             candidate_id=candidate_id,
             baseline_id=baseline_id,
         )
-    except (ComparisonRunNotFoundError,) as error:
+        deltas = RegressionDetector(thresholds).detect(
+            evidence.baseline_results, evidence.candidate_results
+        )
+    except ComparisonRunNotFoundError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
     except ComparisonRunNotCompletedError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
@@ -391,11 +397,16 @@ def _parse_thresholds(values: list[str]) -> dict[str, float]:
     return thresholds
 
 
-@router.post("/{run_id}/gate", response_model=QualityGateResponse)
+@router.post(
+    "/{run_id}/gate",
+    response_model=QualityGateResponse,
+    response_model_exclude_defaults=True,
+)
 async def evaluate_quality_gate_endpoint(
     run_id: int,
     policy: QualityGatePolicy,
     session: SessionDependency,
+    include_outcome: bool = False,
 ) -> QualityGateResponse:
     run_repository = SqlAlchemyEvaluationRunRepository(session)
     experiment_repository = SqlAlchemyExperimentRepository(session)
@@ -411,11 +422,7 @@ async def evaluate_quality_gate_endpoint(
     if baseline is None:
         raise HTTPException(status_code=422, detail="Project has no active baseline")
     try:
-        deltas = await compare_evaluation_runs(
-            detector=RegressionDetector(
-                {},
-                default_max_allowed_drop=policy.regression.max_metric_drop,
-            ),
+        evidence = await load_comparison(
             run_repository=run_repository,
             result_repository=result_repository,
             experiment_repository=experiment_repository,
@@ -423,6 +430,8 @@ async def evaluate_quality_gate_endpoint(
             candidate_id=run_id,
             baseline_id=baseline.evaluation_run_id,
         )
+    except ComparisonRunNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
     except ComparisonRunNotCompletedError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except (
@@ -430,10 +439,5 @@ async def evaluate_quality_gate_endpoint(
         InactiveBaselineError,
     ) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
-    results = await result_repository.list_by_run(run_id)
-    metrics = {
-        aggregation.metric_name: aggregation.mean
-        for aggregation in aggregate_results(results)
-    }
-    decision = QualityGate(policy).evaluate(metrics, deltas)
-    return QualityGateResponse.from_domain(decision)
+    decision = QualityGate(policy).evaluate_runs(evidence)
+    return QualityGateResponse.from_domain(decision, include_outcome=include_outcome)

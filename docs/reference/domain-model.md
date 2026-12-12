@@ -9,12 +9,12 @@ architectural rationale, see
 | Entity | Purpose | Key fields |
 |---|---|---|
 | **Project** | An AI application registered in the platform (e.g. `enterprise-rag`) | id, name, slug, description |
-| **Dataset** | A versioned collection of evaluation cases | id, project_id, name, version, metadata — immutable once used in an official baseline run; changes bump the version |
+| **Dataset** | A versioned collection of evaluation cases | id, project_id, name, version, metadata |
 | **TestCase** | One evaluation scenario | see `EvaluationCase` below; persists `tags` (e.g. `["retrieval", "refund-policy", "easy"]`) |
-| **Experiment** | An evaluated configuration | id, project_id, name, configuration (json), git_commit, prompt_version, model |
+| **Experiment** | A declared configuration | id, project_id, name, configuration (json), git_commit, prompt_version, model |
 | **EvaluationRun** | One execution of a dataset against an experiment | id, experiment_id, dataset_id, status, started_at, completed_at, total/successful/failed_cases |
 | **EvaluationResult** | One evaluator result for one test case | id, evaluation_run_id, test_case_id, evaluator_name, evaluator_version, metric_name, score, passed, details |
-| **Baseline** | The approved reference evaluation run for a project | id, project_id, evaluation_run_id, created_at, created_by — one active baseline per project initially |
+| **Baseline** | The selected reference evaluation run for a project | id, project_id, evaluation_run_id, created_at, created_by — one active baseline per project initially |
 
 ## Project
 
@@ -43,11 +43,10 @@ Implemented in Task 003. A dataset has the following fields:
 | `created_at` | date-time | Database-generated, timezone-aware |
 | `metadata` | JSON object | Optional; defaults to `{}` |
 
-`(project_id, name, version)` is unique. Dataset domain objects are immutable,
-and the persistence/API surface intentionally has no update operation. A new
-version creates a new row and leaves every prior version unchanged. When
-baselines are implemented in Task 023, their references will build on this
-append-only version model.
+`(project_id, name, version)` is unique. The API has no dataset update
+operation, but callers can still append cases to an existing version after a
+run or promotion. Dataset identity alone cannot prove identical case membership.
+See the [publication requirements](../context/evaluation-integrity.md#define-the-experiment-before-execution).
 
 ## TestCase
 
@@ -81,7 +80,8 @@ Implemented in Task 005. An experiment has the following fields:
 | `model` | string | Required, 1–255 characters |
 | `created_at` | date-time | Database-generated, timezone-aware |
 
-Configuration is stored without evaluator- or provider-specific schema.
+The API stores the declared configuration as JSON. It does not apply the
+configuration to the runner or verify the effective runtime identity.
 
 ## EvaluationRun status
 
@@ -107,7 +107,8 @@ Implemented in Task 006. EvaluationRun fields are:
 Only `pending → running` and `running → completed | failed | cancelled` are
 valid. Domain transition methods return a new immutable value and reject every
 other transition. A completed run derives total cases from successful plus
-failed cases. Dataset and experiment must belong to the same project.
+failed cases. Evaluator failures do not change these execution counts.
+A completed run can have zero successful cases. Dataset and experiment must belong to the same project.
 
 ## Baseline
 
@@ -124,7 +125,9 @@ Implemented in Task 023. A baseline contains:
 Each project has at most one active baseline. Promoting another completed run
 updates that row atomically. The use case validates run status and follows the
 run's experiment back to its owning project before persistence. Non-completed
-or cross-project runs cannot be promoted.
+or cross-project runs cannot be promoted. The use case does not check evidence
+coverage or policy acceptance. Replacement overwrites the promotion fields.
+`created_by` is a caller-supplied label.
 
 ## EvaluationCase
 

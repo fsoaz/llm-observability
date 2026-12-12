@@ -11,9 +11,12 @@ for the full evaluation flow.
 
 ## General conventions
 
-- Every list/detail response carries enough metadata to explain how a result
-  was produced (dataset version, git commit, model, evaluator versions) —
-  Principle 12 in [`product.md`](../context/product.md#engineering-principles).
+- Runs link to datasets and experiments by ID. Retrieve those resources for
+  version and declared configuration. Run metadata is optional and the API
+  does not guarantee complete execution provenance.
+- The service lacks built-in caller authentication and project permissions.
+  Review [access requirements](../context/security.md#access-by-environment)
+  before enabling remote access.
 - Quality gate and comparison responses always return structured reasons,
   never a bare boolean — see [`policies.md`](policies.md).
 
@@ -284,9 +287,11 @@ POST /evaluation-runs/{run_id}/gate
 ```
 
 The JSON request uses the policy format in
-[`policies.md`](policies.md#quality-gate-policy-format). The response is always
-a structured decision such as `{"passed": true, "violations": []}` or a
-failed decision with named violations. Both decisions return `200 OK`; missing
+[`policies.md`](policies.md#quality-gate-policy-format). On success the response is
+a structured advisory decision such as `{"passed": true, "violations": []}` or a
+non-passing decision with named violations. Add `?include_outcome=true` to
+receive `outcome` (`PASS`, `FAIL` or `INCONCLUSIVE`). Only `PASS` sets `passed`
+to true. All three return `200 OK`. Missing
 targets return `404`, non-completed runs return `409`, and missing/incomparable
 baselines return `422`.
 
@@ -298,7 +303,7 @@ GET /evaluation-runs/{candidate_id}/compare/{baseline_id}
 
 The supplied baseline must be the candidate project's active baseline. Both
 runs must be completed, belong to the same project, and use the same dataset.
-Configure per-metric allowed drops with repeated query entries:
+Configure per-metric degradation tolerances with repeated query entries:
 
 ```text
 GET /evaluation-runs/52/compare/42?threshold=faithfulness=0.02&threshold=mrr=0.01
@@ -320,7 +325,7 @@ metric order:
 ]
 ```
 
-Omitted metric thresholds default to `0`. An exact allowed drop is not a
+Omitted metric thresholds default to `0`. A change at the tolerance is not a
 regression. Missing runs return `404`; non-completed runs return `409`; invalid
 thresholds, inactive baselines, or incomparable project/dataset targets return
 `422`. See [`policies.md`](policies.md#regression-delta-format).

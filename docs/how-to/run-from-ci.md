@@ -27,8 +27,9 @@ command, policy, configuration, or API execution failed. Preserve the printed
 JSON as a CI artifact so violations remain reviewable.
 
 > **Note:** This repository's own GitHub Actions workflow
-> (`.github/workflows/ci.yml`) runs formatting, linting, type checking, and
-> pytest against PostgreSQL 17. Use `llmeval` as shown above in target AI
+> ([`ci.yml`](../../.github/workflows/ci.yml)) runs formatting, linting, and type
+> checking, then applies Alembic migrations to a disposable PostgreSQL 17
+> database before running pytest. Use `llmeval` as shown above in target AI
 > application repositories to gate their releases against a running evaluation
 > platform instance.
 

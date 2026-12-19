@@ -19,6 +19,65 @@ principles 1, 8, 9, and 10 in particular.
 8. Fix failures before continuing to the next thing.
 9. Summarize completed work and remaining risks.
 
+## Engineering Squad
+
+### Activate in a new session
+
+Use an authorized checkout of the private Engineering Squad repository. The
+commands assume a sibling checkout named `engineering-squad`. Set
+`ENGINEERING_SQUAD_DIR` to its absolute path if it lives elsewhere. If you need
+a checkout, get the approved GitHub repository from the maintainer and clone it
+with your existing GitHub access. Keep the checkout and Skill files separate
+from this project.
+
+From this project's root, verify the `v1.0.0` tag against the approved commit
+and explicitly read the framework instructions and entry-point skills.
+
+```bash
+squad_dir=${ENGINEERING_SQUAD_DIR:-../engineering-squad}
+squad_rev=34661fc260c660f2c576df95f9426c0deb985d257aeca0f252043e2bc3240f95
+squad_tag=$(git -C "$squad_dir" rev-parse --verify 'refs/tags/v1.0.0^{commit}') &&
+  test "$squad_tag" = "$squad_rev" &&
+  git -C "$squad_dir" show \
+    "$squad_rev:AGENTS.md" \
+    "$squad_rev:core/orchestration.md" \
+    "$squad_rev:core/quality-gates.md" \
+    "$squad_rev:skills/planning-orchestrator/SKILL.md" \
+    "$squad_rev:skills/execution-orchestrator/SKILL.md"
+```
+
+Use the planning skill to classify the task before editing. Load role-specific
+skills and their references from the same commit as needed. Run any required
+framework validators from a clean checkout detached at that commit. If the
+checkout is unavailable or verification fails, report the blocker before
+proceeding under Engineering Squad. The repository's [AGENTS.md](../../AGENTS.md)
+and [Definition of Done](#definition-of-done) apply to all contributors.
+
+### Choose a mode and record the work
+
+- **Fast** applies to clearly scoped, routine, reversible work after checking
+  for Critical triggers. Keep one record in the [work log](../execution/work_log.md)
+  with the task's authorization, starting revisions, allowed paths, acceptance
+  criteria, check results, and reviewed candidate.
+- **Standard** applies when the work needs a pinned specification, formal v2
+  handoff, execution report, and review. Use a separate review context when
+  available, and record how the review was performed.
+- **Critical** applies to authentication or access changes, sensitive data,
+  destructive migrations, permission changes, irreversible effects, or unresolved
+  material risk. Use the formal records, obtain explicit human planning approval
+  before execution, and require independent security review and human delivery
+  approval. Merge and deployment each require separate authorization.
+
+For formal work, follow `protocols/engineering-handoff.md` at the pinned
+revision and link the handoff, execution report, and review from the project's
+execution records. Record checks against the actual candidate and disclose any
+unverified prerequisites.
+
+### Engineering Squad v1.0.0 pilot
+
+The [Fast pilot entry](../execution/work_log.md#2026-12-19--engineering-squad-fast-pilot)
+records the first use of the workflow in this project.
+
 ## Hard constraints
 
 - **Do not generate dozens of placeholder files without implementation.**

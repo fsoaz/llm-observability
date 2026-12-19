@@ -9,6 +9,110 @@ tracker — see [`current_task.md`](current_task.md) for what's active and
 
 ---
 
+## 2026-12-19 — CI migration check
+
+- **Objective** — Apply the full Alembic migration chain to the job's
+  disposable PostgreSQL 17 database before pytest.
+- **Risk** — Fast. The workflow applies existing migrations to a fresh CI
+  service database and the change is reversible in Git.
+- **Authority** — The requester replied “Approved” to the Engineering Squad
+  assessment. Local edits cover the CI migration check and its documentation.
+- **Starting context** — `fsoaz/llm-observability`, `main`, base
+  `a617092f50285ad7b41397dc191e9e5f001e9de7` with the adoption edits present.
+  Engineering Squad `v1.0.0` was read from the
+  [verified release pin](../standards/ai_agent_rules.md#activate-in-a-new-session).
+- **Allowed paths** — `.github/workflows/ci.yml`,
+  `docs/how-to/run-from-ci.md`, and `docs/execution/work_log.md`.
+- **Candidate** — The local diff adds the migration step, updates the
+  [CI guide](../how-to/run-from-ci.md), and records this closeout.
+- **C1 / K1 — PASS.** Workflow YAML inspection confirmed that the migration
+  step uses the job service's `observability_test` database and precedes
+  pytest. `alembic upgrade head` succeeded against a fresh container from
+  `postgres:17-alpine`. `alembic current` reported
+  `0008_create_baselines (head)` and the subsequent pytest run passed all
+  207 tests on the same database.
+- **C2 / K2 — PASS.** Ruff formatting and lint, strict mypy, CI guide link
+  resolution, and diff whitespace checks passed. The scoped diff review
+  confirmed that Task 019 remains pending and its files are untouched.
+- **Disposition** — Local checks passed. GitHub Actions execution, native
+  Skill selection, and independent review remain `NOT_RUN`.
+
+---
+
+## 2026-12-19 — Engineering Squad integration
+
+- **Objective** — Make the pinned Engineering Squad workflow discoverable and
+  repeatable from a fresh session in this repository.
+- **Risk** — Fast. This is a local, reversible documentation change.
+- **Authority** — The requester asked to integrate Squad mode into this project.
+- **Starting context** — `fsoaz/llm-observability`, `main`, base
+  `a617092f50285ad7b41397dc191e9e5f001e9de7`, with the Fast pilot edits already
+  present. Use the [workflow's v1.0.0 pin](../standards/ai_agent_rules.md#activate-in-a-new-session).
+- **Allowed paths** — `AGENTS.md`, `docs/standards/ai_agent_rules.md`, and
+  `docs/execution/work_log.md`.
+- **Criteria and checks** — C1 / K1: start from `AGENTS.md`, resolve the workflow
+  links, and exercise the documented release check with valid, missing, and
+  mismatched inputs. C2 / K2: verify the mode and evidence rules against the
+  pinned framework, inspect the scoped diff, and confirm Task 019 is untouched.
+
+### Integration closeout
+
+- **Candidate** — Local diff against the base above. Inspect with
+  `git diff a617092 -- AGENTS.md docs/standards/ai_agent_rules.md docs/execution/work_log.md`.
+- **C1 / K1 — PASS.** Eight workflow and pilot links resolved. The documented
+  Bash block read the pinned Git objects using the sibling checkout and an
+  isolated checkout with a different HEAD. The block rejected a missing
+  checkout, a missing tag, and a mismatched tag before printing framework
+  files. `gh api` confirmed the remote tag resolves to the same commit.
+- **C2 / K2 — PASS.** Review against the pinned orchestration rules, quality
+  gates, and handoff protocol confirmed the mode and evidence requirements.
+  `git diff --check` passed. Only the allowed paths are modified and Task 019
+  still awaits live judge credentials.
+- **Disposition** — Documentation acceptance criteria met through explicit
+  reads of pinned files and same-context review. Native Skill selection,
+  independent review, formal handoff validation, and application checks were
+  `NOT_RUN` for this documentation change.
+
+---
+
+## 2026-12-19 — Engineering Squad Fast pilot
+
+- **Objective** — Pilot the Fast path by documenting when to use it and how to
+  record the work in the existing project workflow.
+- **Risk** — Fast. The local documentation change is clearly scoped and reversible.
+- **Authority** — The requester approved the documentation pilot with
+  “Approved” and authorized the assistant to apply the local edits with
+  “Implement the plan.” Delivery operations are outside the approved scope.
+- **Starting context** — `fsoaz/llm-observability`, `main`, base
+  `a617092f50285ad7b41397dc191e9e5f001e9de7`, with a clean worktree. Engineering
+  Squad `v1.0.0` resolves to
+  `34661fc260c660f2c576df95f9426c0deb985d257aeca0f252043e2bc3240f95`.
+- **Allowed paths** — `docs/standards/ai_agent_rules.md` and
+  `docs/execution/work_log.md`.
+- **Criteria** — C1: [pilot guidance](../standards/ai_agent_rules.md#engineering-squad-v100-pilot)
+  reflects the pinned framework and repository rules. C2: the local diff is
+  confined to the two allowed paths, with [Task 019](current_task.md) still pending.
+- **Checks** — K1: resolve added Markdown links and compare guidance with
+  framework and repository rules. K2: run `git diff --check` and inspect the
+  diff, worktree status, and current task.
+
+### Closeout
+
+- **Candidate** — Uncommitted local diff against the base above. Inspect with
+  `git diff a617092 -- docs/standards/ai_agent_rules.md docs/execution/work_log.md`.
+  The two allowed paths are the only changed paths.
+- **C1 / K1 — PASS.** All five added links resolved, including section anchors.
+  Review against the pinned orchestration rules, quality gates, and handoff
+  protocol confirmed the three modes and the project's governing instructions.
+- **C2 / K2 — PASS.** `git diff --check` exited 0. Diff and worktree inspection
+  confirmed the two-path scope and Task 019's pending status.
+- **Disposition** — Documentation acceptance criteria met. The implementer
+  performed the review in the same context. Independent review, pytest, Ruff,
+  mypy, and formal handoff validation were `NOT_RUN` for this documentation-only
+  Fast pilot.
+
+---
+
 ## 2026-08-20 — Task 026: CLI
 
 Implemented the installed `llmeval` console entrypoint with `run`, `compare`,

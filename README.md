@@ -32,7 +32,11 @@ uv run mypy src
 GitHub Actions installs the locked dependencies and runs these checks with a
 disposable PostgreSQL 17 database. To run the database tests locally, set
 `TEST_DATABASE_URL` to an `asyncpg` connection URL for a disposable database
-whose name ends in `_test`.
+whose name ends in `_test`. Use `postgresql+asyncpg://host:port/name_test`
+with an explicit host. An omitted port defaults to 5432 regardless of
+`PGPORT`. Query overrides for the host, port, DSN
+or database are rejected. The fixture verifies the connected database name
+before dropping tables during setup and teardown. Never use a shared database.
 
 To evaluate the sibling Enterprise RAG application, configure
 `ENTERPRISE_RAG_BASE_URL` and exactly one of `ENTERPRISE_RAG_BEARER_TOKEN` or

@@ -5,7 +5,11 @@ from collections.abc import AsyncIterator
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.exc import ArgumentError
 from sqlalchemy.ext.asyncio import (
+    AsyncConnection,
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
@@ -17,24 +21,52 @@ from src.infrastructure.persistence.models import Base
 from src.presentation.api.main import app
 
 
+def _database_url() -> URL:
+    raw = os.getenv("TEST_DATABASE_URL")
+    if raw is None:
+        pytest.skip("TEST_DATABASE_URL is not configured")
+    try:
+        url = make_url(raw)
+    except (ArgumentError, ValueError):
+        pytest.fail("Invalid TEST_DATABASE_URL", pytrace=False)
+
+    if (
+        url.drivername != "postgresql+asyncpg"
+        or not url.host
+        or (url.port is not None and not 1 <= url.port <= 65535)
+        or not url.database
+        or not url.database.endswith("_test")
+        or url.query.keys() & {"database", "dbname", "dsn", "host", "port"}
+    ):
+        pytest.fail(
+            "TEST_DATABASE_URL must target a dedicated test database", pytrace=False
+        )
+    # Never inherit PGPORT from a different application.
+    return url.set(port=5432) if url.port is None else url
+
+
+async def _drop_tables(connection: AsyncConnection, expected: str) -> None:
+    actual = await connection.scalar(text("SELECT current_database()"))
+    if actual != expected:
+        pytest.fail("Connected database does not match TEST_DATABASE_URL")
+    await connection.run_sync(Base.metadata.drop_all)
+
+
 @pytest.fixture
 async def integration_engine() -> AsyncIterator[AsyncEngine]:
-    database_url = os.getenv("TEST_DATABASE_URL")
-    if database_url is None:
-        pytest.skip("TEST_DATABASE_URL is not configured")
-    if "_test" not in database_url.rsplit("/", maxsplit=1)[-1]:
-        pytest.fail("TEST_DATABASE_URL must target a dedicated test database")
+    url = _database_url()
+    engine = create_async_engine(url)
+    try:
+        async with engine.begin() as connection:
+            await _drop_tables(connection, url.database)
+            await connection.run_sync(Base.metadata.create_all)
 
-    engine = create_async_engine(database_url)
-    async with engine.begin() as connection:
-        await connection.run_sync(Base.metadata.drop_all)
-        await connection.run_sync(Base.metadata.create_all)
+        yield engine
 
-    yield engine
-
-    async with engine.begin() as connection:
-        await connection.run_sync(Base.metadata.drop_all)
-    await engine.dispose()
+        async with engine.begin() as connection:
+            await _drop_tables(connection, url.database)
+    finally:
+        await engine.dispose()
 
 
 @pytest.fixture

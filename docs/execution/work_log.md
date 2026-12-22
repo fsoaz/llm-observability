@@ -9,6 +9,37 @@ tracker — see [`current_task.md`](current_task.md) for what's active and
 
 ---
 
+## 2026-12-22 — Engineering Squad v1.0.2 update
+
+- **Objective** — Review the patch releases and update the project's framework
+  pin and workflow guidance at the requester's direction.
+- **Risk and scope** — Fast. The reversible documentation update covers
+  `docs/standards/ai_agent_rules.md` and `docs/execution/work_log.md`.
+- **Starting context** — `fsoaz/llm-observability`, `main`, base
+  `6ff78a55a373a8ba84eae6c8a44928d2b9c57c08` with a clean worktree. Intake used
+  the `v1.0.0` revision recorded in the [Fast pilot](#2026-12-19--engineering-squad-fast-pilot).
+- **Candidate** — Local diff against that base. The guide pins `v1.0.2` at
+  `1e321a422023baa00ba3239f1211d00b9a3f8b0a3c1383359cca7e3871fb5cd0` and
+  retains handoff protocol `2.0`.
+- **C1 / K1 — PASS.** `gh release view` and `gh api` confirmed the published
+  release and tag commit. The documented activation command worked from the
+  default checkout and an alternate checkout with a different HEAD. It failed
+  before printing framework files for a missing checkout, missing tag, and
+  mismatched tag.
+- **C2 / K2 — PASS.** The pinned contract fixture runner passed all five
+  fixtures, and `unittest` passed all 24 contract tests on Python 3.12. The
+  bundled intake and paired validators accepted literal bracketed paths and
+  rejected duplicate JSON fields in synthetic inputs.
+- **C3 / K3 — PASS.** Compared the guidance with the pinned protocol and
+  quality gates, verified local workflow links, and checked the scoped diff
+  with `git diff --check`. [Task 019](current_task.md) still awaits live judge
+  credentials.
+- **Disposition** — Documentation acceptance passed with same-context review.
+  Native Skill selection, independent review, and application checks were
+  `NOT_RUN` for this documentation change.
+
+---
+
 ## 2026-12-21 — Database fixture and quality gate maintenance
 
 The user approved local implementation of the maintenance plan on main at
@@ -37,8 +68,8 @@ Engineering Squad v1.0.0 skills. Task 019 remains pending credentials.
   assessment. Local edits cover the CI migration check and its documentation.
 - **Starting context** — `fsoaz/llm-observability`, `main`, base
   `a617092f50285ad7b41397dc191e9e5f001e9de7` with the adoption edits present.
-  Engineering Squad `v1.0.0` was read from the
-  [verified release pin](../standards/ai_agent_rules.md#activate-in-a-new-session).
+  Engineering Squad `v1.0.0` was read at the revision recorded in the
+  [Fast pilot](#2026-12-19--engineering-squad-fast-pilot).
 - **Allowed paths** — `.github/workflows/ci.yml`,
   `docs/how-to/run-from-ci.md`, and `docs/execution/work_log.md`.
 - **Candidate** — The local diff adds the migration step, updates the
@@ -65,7 +96,8 @@ Engineering Squad v1.0.0 skills. Task 019 remains pending credentials.
 - **Authority** — The requester asked to integrate Squad mode into this project.
 - **Starting context** — `fsoaz/llm-observability`, `main`, base
   `a617092f50285ad7b41397dc191e9e5f001e9de7`, with the Fast pilot edits already
-  present. Use the [workflow's v1.0.0 pin](../standards/ai_agent_rules.md#activate-in-a-new-session).
+  present. The [Fast pilot](#2026-12-19--engineering-squad-fast-pilot) records
+  the workflow's original `v1.0.0` pin.
 - **Allowed paths** — `AGENTS.md`, `docs/standards/ai_agent_rules.md`, and
   `docs/execution/work_log.md`.
 - **Criteria and checks** — C1 / K1: start from `AGENTS.md`, resolve the workflow

@@ -30,13 +30,18 @@ a checkout, get the approved GitHub repository from the maintainer and clone it
 with your existing GitHub access. Keep the checkout and Skill files separate
 from this project.
 
-From this project's root, verify the `v1.0.0` tag against the approved commit
+This project pins Engineering Squad `v1.0.2`, which uses handoff protocol
+`2.0`. Contract paths can contain literal square brackets. The validators
+reject duplicate JSON fields in handoffs and execution reports. See the
+[private release record](https://github.com/fsoaz/engineering-squad/releases/tag/v1.0.2).
+
+From this project's root, verify the `v1.0.2` tag against the pinned commit
 and explicitly read the framework instructions and entry-point skills.
 
 ```bash
 squad_dir=${ENGINEERING_SQUAD_DIR:-../engineering-squad}
-squad_rev=34661fc260c660f2c576df95f9426c0deb985d257aeca0f252043e2bc3240f95
-squad_tag=$(git -C "$squad_dir" rev-parse --verify 'refs/tags/v1.0.0^{commit}') &&
+squad_rev=1e321a422023baa00ba3239f1211d00b9a3f8b0a3c1383359cca7e3871fb5cd0
+squad_tag=$(git -C "$squad_dir" rev-parse --verify 'refs/tags/v1.0.2^{commit}') &&
   test "$squad_tag" = "$squad_rev" &&
   git -C "$squad_dir" show \
     "$squad_rev:AGENTS.md" \
@@ -48,10 +53,12 @@ squad_tag=$(git -C "$squad_dir" rev-parse --verify 'refs/tags/v1.0.0^{commit}') 
 
 Use the planning skill to classify the task before editing. Load role-specific
 skills and their references from the same commit as needed. Run any required
-framework validators from a clean checkout detached at that commit. If the
-checkout is unavailable or verification fails, report the blocker before
-proceeding under Engineering Squad. The repository's [AGENTS.md](../../AGENTS.md)
-and [Definition of Done](#definition-of-done) apply to all contributors.
+framework validators from a clean checkout detached at that commit. If you use
+local Skill archives, regenerate the complete packages at that commit so the
+instructions, schemas, and validators match. If activation fails, record the
+reason and follow the repository's [AGENTS.md](../../AGENTS.md) and
+[Definition of Done](#definition-of-done) for work that can proceed without
+Engineering Squad.
 
 ### Choose a mode and record the work
 
@@ -70,7 +77,9 @@ and [Definition of Done](#definition-of-done) apply to all contributors.
 
 For formal work, follow `protocols/engineering-handoff.md` at the pinned
 revision and link the handoff, execution report, and review from the project's
-execution records. Record checks against the actual candidate and disclose any
+execution records. Validate the original handoff at intake and the handoff and
+report together before review. Use the framework revision recorded for each
+archived pair. Record checks against the actual candidate and disclose any
 unverified prerequisites.
 
 ### Engineering Squad v1.0.0 pilot

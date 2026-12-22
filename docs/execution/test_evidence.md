@@ -506,3 +506,56 @@ GET /projects succeeded. TCP connections from the host to both ports on each
 of its two LAN IPv4 addresses failed. Peer reachability and Docker Engine
 behavior were unverified. Locked Ruff format, Ruff lint and mypy passed.
 Pytest passed all 207 tests with a separate disposable PostgreSQL 17 database.
+
+## DB-1 and quality gate maintenance — 2026-12-21
+
+On Python 3.12.14 with the locked environment, a fresh disposable PostgreSQL
+17 container and the final local code, all commands below exited 0.
+
+| Command | Result |
+| --- | --- |
+| `uv run --locked ruff format --check src tests migrations` | 115 files formatted |
+| `uv run --locked ruff check .` | Passed |
+| `uv run --locked mypy src` | 67 files passed |
+| `uv run --locked alembic upgrade head` | Applied on fresh database, rerun succeeded |
+| `uv run --locked pytest -ra` | 242 passed, zero skipped |
+
+The first run passed 224 tests before review corrections and gate changes.
+Final coverage includes 21 fixture tests, HTTP 422 for a Boolean security
+limit, integer thresholds, and CLI exit 2 without a request on invalid input.
+The disposable container was stopped after testing.
+
+### DB-1 local execution report
+
+The [handoff](database-safety.json) and fixture changes are identified below
+by Git revision. The combined test run also includes the separate policy
+changes in `397da25`. Execution records follow in a documentation commit.
+
+```json
+{
+  "protocol_version": "2.0",
+  "task_id": "DB-1",
+  "handoff_revision": "1a51ca30e2866555d50a73bf91f03d78a2e5f23a",
+  "result_commit": "e0ffbed3901cb655477ba38c14071c4486bd9bad",
+  "status": "completed",
+  "checks": [
+    {"id": "Ruff", "status": "PASS", "evidence": "Format and lint passed above"},
+    {"id": "mypy", "status": "PASS", "evidence": "67 files passed"},
+    {"id": "PostgreSQL 17 pytest", "status": "PASS", "evidence": "242 passed"},
+    {"id": "Independent security review", "status": "PASS", "evidence": "See DB-1 in review_notes.md"}
+  ],
+  "acceptance_evidence": [
+    {"id": "C1", "status": "PASS", "evidence": "Unsafe targets rejected before engine creation, unset target skipped"},
+    {"id": "C2", "status": "PASS", "evidence": "Setup and teardown mismatch tests prevent DDL"}
+  ],
+  "findings": [
+    {"severity": "high", "description": "Implicit host or port could inherit another target", "resolved": true}
+  ],
+  "blockers": [],
+  "deviations": [],
+  "changed_paths": [
+    "docs/execution/database-safety.json", "README.md",
+    "tests/integration/conftest.py", "tests/unit/test_database_safety.py"
+  ]
+}
+```

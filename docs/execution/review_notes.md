@@ -574,3 +574,18 @@ Reviewer: Codex
 Both services previously published on all host interfaces. The quickstart runs
 Alembic on the host, so both ports require loopback publication. P1 remediation
 priority reflects the local-development baseline. Remote severity is provisional.
+
+## DB-1 and quality gate maintenance — 2026-12-21
+
+Independent security reviewer `security_review` initially rejected C1 because
+asyncpg could inherit PGHOST or PGPORT. The revised fixture requires a host,
+pins an omitted port to 5432, checks port bounds and suppresses traceback
+locals on configuration rejection. Re-review passed C1 and C2 with all 21
+isolated tests on fixture SHA-256
+`8ef934752499cd56aca11c5d3b6f9bbafd19d7c6fb2064b7074f39cb057859ce`.
+Both destructive paths check the connected name in the same transaction.
+An operator must still choose a disposable server and database.
+
+Separate implementation review confirmed that the CLI and API share threshold
+validation and valid policies retain existing decision semantics. Quoted
+numbers now require conversion to numeric values. See [evidence](test_evidence.md).

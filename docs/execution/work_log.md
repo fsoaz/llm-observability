@@ -9,6 +9,24 @@ tracker — see [`current_task.md`](current_task.md) for what's active and
 
 ---
 
+## 2026-12-21 — Database fixture and quality gate maintenance
+
+The user approved local implementation of the maintenance plan on main at
+`3bdd1ceef6c255b400827d5138da9067028d04b6`. Explicitly read the pinned
+Engineering Squad v1.0.0 skills. Task 019 remains pending credentials.
+
+- Critical [DB-1 handoff](database-safety.json) covers the integration
+  fixture, isolated safety tests, README and execution records. Independent
+  [security review](review_notes.md) passed after corrections.
+- Separate Fast fixes in `src/application/quality_gate.py`, the policy
+  reference, CLI and gate unit tests and regression comparison API tests
+  enforce numeric thresholds and handle malformed policy files. Invalid
+  inputs stop before release decisions. Valid numeric boundaries still pass.
+- [Local report and checks](test_evidence.md) cover the combined working
+  tree. The user subsequently authorized local commits and a push to origin.
+
+---
+
 ## 2026-12-19 — CI migration check
 
 - **Objective** — Apply the full Alembic migration chain to the job's

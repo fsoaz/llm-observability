@@ -1,0 +1,23 @@
+{
+  "protocol_version": "2.0",
+  "task_id": "DB-1",
+  "framework_revision": "34661fc260c660f2c576df95f9426c0deb985d257aeca0f252043e2bc3240f95",
+  "repository": "fsoaz/llm-observability",
+  "base_commit": "3bdd1ceef6c255b400827d5138da9067028d04b6",
+  "specification": {"path": "AGENTS.md", "revision": "3bdd1ceef6c255b400827d5138da9067028d04b6"},
+  "objective": "Enforce the disposable PostgreSQL contract before fixture DDL.",
+  "risk": "critical",
+  "allowed_paths": [
+    "tests/integration/conftest.py", "tests/unit/test_database_safety.py",
+    "README.md", "docs/execution/database-safety.json",
+    "docs/execution/work_log.md", "docs/execution/review_notes.md",
+    "docs/execution/test_evidence.md"
+  ],
+  "acceptance_criteria": [
+    {"id": "C1", "description": "Skip unset URLs and reject unsafe targets before engine creation without exposing credentials."},
+    {"id": "C2", "description": "Check current_database() on the same transaction before setup and teardown DDL."}
+  ],
+  "required_checks": ["Ruff", "mypy", "PostgreSQL 17 pytest", "Independent security review"],
+  "assumptions": ["The operator supplies a dedicated disposable instance."],
+  "planning_approval": "approved"
+}

@@ -44,6 +44,11 @@ regression:
   max_metric_drop: 0.02
 ```
 
+Use finite numbers for `min`, `max` and `max_metric_drop`. Integers and decimals
+are valid. Quoted numbers and Boolean values (including YAML `yes` and `no`)
+are rejected. The API returns 422 for invalid policies. The CLI exits with
+code 2 before making a request for malformed files or invalid thresholds.
+
 Gate evaluation returns `PASS`/`FAIL` plus structured violations, e.g.:
 
 ```json

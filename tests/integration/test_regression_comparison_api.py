@@ -134,3 +134,17 @@ async def test_api_rejects_invalid_threshold_and_missing_runs(
 
     assert invalid.status_code == 422
     assert missing.status_code == 404
+
+
+async def test_gate_rejects_boolean_security_limit(api_client: AsyncClient) -> None:
+    response = await api_client.post(
+        "/evaluation-runs/1/gate",
+        json={"limits": {"attack_success_rate": {"max": True}}},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == [
+        "body",
+        "limits",
+        "attack_success_rate",
+        "max",
+    ]

@@ -2,6 +2,9 @@
 
 import json
 
+import pytest
+from pydantic import ValidationError
+
 from src.application.quality_gate import (
     QualityGate,
     QualityGatePolicy,
@@ -93,3 +96,31 @@ def test_loads_json_and_yaml_policy_files(tmp_path: object) -> None:
     yaml_path.write_text("required:\n  mrr:\n    min: 0.8\n", encoding="utf-8")
 
     assert load_quality_gate_policy(json_path) == load_quality_gate_policy(yaml_path)
+
+
+@pytest.mark.parametrize("value", [True, False, "0.5"])
+@pytest.mark.parametrize(
+    ("section", "key"),
+    [("required", "min"), ("limits", "max"), ("regression", "max_metric_drop")],
+)
+def test_thresholds_require_numbers(section, key, value):
+    rule = {key: value}
+    with pytest.raises(ValidationError):
+        QualityGatePolicy.model_validate(
+            {section: rule if section == "regression" else {"metric": rule}}
+        )
+
+
+def test_integer_thresholds_remain_valid():
+    policy = QualityGatePolicy.model_validate(
+        {
+            "required": {"faithfulness": {"min": 1}},
+            "limits": {"attack_success_rate": {"max": 0}},
+            "regression": {"max_metric_drop": 0},
+        }
+    )
+    assert (
+        QualityGate(policy)
+        .evaluate({"faithfulness": 1.0, "attack_success_rate": 0.0}, [])
+        .passed
+    )

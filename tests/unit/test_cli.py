@@ -2,6 +2,8 @@
 
 from typing import Any
 
+import pytest
+
 from src.presentation.cli import run_cli
 
 
@@ -110,3 +112,19 @@ def test_configuration_or_client_failure_returns_two(tmp_path: object) -> None:
     client = StubClient(error=ValueError("bad configuration"))
 
     assert run_cli(["gate", "9", "--policy", str(policy)], client=client) == 2
+
+
+@pytest.mark.parametrize(
+    "document",
+    ["limits: {attack_success_rate: {max: yes}}", "required: [", '{"limits":'],
+)
+def test_invalid_policy_stops_before_api_request(tmp_path, capsys, document):
+    policy = tmp_path / "gate.yaml"
+    policy.write_text(document, encoding="utf-8")
+    client = StubClient()
+    assert run_cli(["gate", "9", "--policy", str(policy)], client=client) == 2
+    assert client.calls == []
+    output = capsys.readouterr()
+    assert output.out == ""
+    assert output.err.startswith("llmeval:")
+    assert "Traceback" not in output.err

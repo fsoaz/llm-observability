@@ -19,13 +19,6 @@ model-agnostic LLM evaluation platform, exposed through FastAPI and the
   unnecessary dependencies and unrelated refactoring.
 - Never claim success, test results or experiment outcomes without evidence.
 
-## Engineering workflow
-
-Use the pinned [Engineering Squad workflow](docs/standards/ai_agent_rules.md#engineering-squad)
-for engineering tasks in sessions with authorized framework access. Follow its
-activation and risk classification steps at intake. The project instructions
-and Definition of Done apply in every mode.
-
 ## Before editing
 
 1. Inspect the repository state and existing implementation; check the working
